@@ -344,7 +344,7 @@ function vDiary(){
     ${items.map(it=>`<div class="item"><div><div class="in">${esc(it.name)}</div>
       <div class="im"><span class="p">P ${fmt(it.p)}</span> · <span class="f">F ${fmt(it.f)}</span> · <span class="c">C ${fmt(it.c)}</span></div></div>
       <div class="ik">${fmt(it.kcal)}</div><button class="x" onclick="delFood('${it.id}')" aria-label="Delete">×</button></div>`).join('')}
-    ${items.length>1?`<div class="mtot"><span class="eyebrow">Total</span><span style="text-align:right"><b>${fmt(kc)}</b><small> kcal</small><span class="im" style="display:block;margin-top:2px"><span class="p">P ${fmt(mt.p)}</span> · <span class="f">F ${fmt(mt.f)}</span> · <span class="c">C ${fmt(mt.c)}</span></span></span></div>`:''}
+    ${items.length?`<div class="mtot"><span class="eyebrow">Total</span><span style="text-align:right"><b>${fmt(kc)}</b><small> kcal</small><span class="im" style="display:block;margin-top:2px"><span class="p">P ${fmt(mt.p)}</span> · <span class="f">F ${fmt(mt.f)}</span> · <span class="c">C ${fmt(mt.c)}</span></span></span></div>`:''}
     <button class="addm" onclick="openFood('${k}')">+ Add ${l.toLowerCase()}</button></div>`;
   }
   return h;
