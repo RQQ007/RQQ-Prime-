@@ -394,9 +394,10 @@ function vPlan(){
   return {top,list};
 }
 
+function logBtn(){return S.weights[today()]==null?`<button class="btn glow" style="margin:0 0 14px" onclick="openWeight()">+ Log today&#39;s weight</button>`:''}
 function vWeight(){
   const ks=Object.keys(S.weights).sort(),u=S.settings.unit;
-  if(!ks.length) return vPlan().top+`<div class="card empty">No weight logged yet<br>Tap + to add your weight</div>`;
+  if(!ks.length) return logBtn()+vPlan().top+`<div class="card empty">No weight logged yet<br>Tap + to add your weight</div>`;
   const cur=S.weights[ks.at(-1)];
   const cutoff=wRange?dkey(addDays(new Date(),-wRange+1)):'';
   const pts=ks.filter(k=>k>=cutoff);
@@ -409,7 +410,7 @@ function vWeight(){
       <span class="delta ${d>0?'up':d<0?'down':''}">${d==null||Math.abs(d)<.05?'':(d>0?'+':'')+w1(d)}</span>
       <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')">×</button></span></div>`});
   const P=vPlan();
-  return P.top+`<div class="tiles">
+  return logBtn()+P.top+`<div class="tiles">
     <div class="tile"><small>Current</small><b>${w1(cv(cur))}<span>${u}</span></b></div>
     <div class="tile"><small>${wRange?wRange+' days':'Total'}</small><b class="${diff>0?'up':diff<0?'down':''}">${diff>0?'+':''}${w1(diff)}</b></div>
     <div class="tile"><small>To goal</small><b>${toGo==null?'—':w1(Math.abs(toGo))}${toGo==null?'':'<span>'+u+'</span>'}</b></div>
