@@ -1,5 +1,5 @@
 // Bump VERSION after every update so phones get the new files
-const VERSION = 'prime-v15';
+const VERSION = 'prime-v16';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.png.PNG'];
 
 self.addEventListener('install', e => {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
 
   // App page: network first (fresh updates), cache when offline
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req.url, { cache: 'no-store' }).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
     return;
