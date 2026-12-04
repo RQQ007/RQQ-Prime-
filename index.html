@@ -224,6 +224,9 @@ nav .plus svg{width:30px;height:30px}
 nav button[data-t="train"]{position:relative}
 .fab{position:fixed;right:max(18px,calc(50% - 222px));bottom:calc(env(safe-area-inset-bottom) + 104px);width:60px;height:60px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 0 22px var(--green-glow),0 6px 18px rgba(0,0,0,.5);z-index:9}
 .fab svg{width:28px;height:28px}
+.addp{width:48px;height:48px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;flex:none;cursor:pointer;box-shadow:0 0 18px var(--green-glow),0 4px 12px rgba(0,0,0,.45);transition:transform .15s}
+.addp:active{transform:scale(.92)}
+.addp svg{width:24px;height:24px}
 .app{padding-bottom:calc(env(safe-area-inset-bottom) + 190px)}
 nav button.lv::before{content:"";position:absolute;top:0;right:calc(50% - 20px);width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 </style>
@@ -745,9 +748,8 @@ function setSeg(){return `<div class="seg" style="margin:0 0 16px">${[['general'
 function foodsSorted(){return [...S.foods].sort((a,b)=>a.name.localeCompare(b.name))}
 function vNutrition(){
   const fs=foodsSorted();
-  return `<div class="card"><div class="ch"><span class="eyebrow">My foods</span><span class="lbl">Per 100 g</span></div>
+  return `<div class="card"><div class="ch"><span><span class="eyebrow">My foods</span><span class="lbl" style="display:block;margin-top:4px">Per 100 g</span></span><button class="addp" onclick="openMyFood()" aria-label="Add food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     ${fs.length?`<div style="margin-top:6px">${fs.map(f=>`<button class="prg" onclick="openMyFood('${f.id}')"><span style="min-width:0"><span class="pn">${esc(f.name)}</span><span style="display:block;margin-top:3px">${MAC(f.p,f.f,f.c)}</span></span><span style="display:flex;align-items:center;gap:8px;flex:none">${kc(f.k)}${CHEV}</span></button>`).join('')}</div>`:`<div class="hint">No saved foods yet</div>`}
-    <button class="btn glow" onclick="openMyFood()">+ Add food</button>
     <div class="hint">Enter values per 100 g once. When you log a meal you only type the grams.</div></div>`;
 }
 function openMyFood(id){
