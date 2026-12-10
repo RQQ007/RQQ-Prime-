@@ -202,6 +202,9 @@ nav .plus svg{width:30px;height:30px}
 .stp>div{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .stp button{width:44px;height:44px;border-radius:12px;border:0;background:#222327;color:#fff;font-size:22px;font-weight:900;line-height:1}
 .stp b{font-size:24px;font-weight:900}
+.rin{margin-top:6px!important;height:44px;text-align:center;font-size:20px!important;font-weight:900;padding:0 6px!important}
+.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ts{display:block;font-size:10px;color:var(--mut);font-weight:800;letter-spacing:.06em;margin-top:4px;text-transform:uppercase}
 .addex{width:100%;border:1.5px dashed #2f3136;background:transparent;color:var(--green);border-radius:20px;padding:18px;font-weight:900;font-size:14px;letter-spacing:.1em;min-height:56px}
 /* my foods */
 .mac{font-size:12px;font-weight:800}.mac .p{color:var(--blue)}.mac .f{color:var(--violet)}.mac .c{color:var(--orange)}
@@ -413,6 +416,19 @@ function vPlan(){
 }
 
 function logBtn(){return ''}
+/* weight change: week runs Monday weigh-in → next Monday; month is rolling (same date last month) */
+function wOnOrBefore(k){const ks=Object.keys(S.weights).filter(x=>x<=k).sort();return ks.length?ks.at(-1):null}
+function wOnOrAfter(k){const ks=Object.keys(S.weights).filter(x=>x>=k).sort();return ks.length?ks[0]:null}
+function baseAt(target){const k=S.weights[target]!=null?target:(wOnOrBefore(target)||wOnOrAfter(target));return k?{target,k,w:S.weights[k]}:null}
+function weekBase(){const d=new Date();d.setHours(0,0,0,0);const back=(d.getDay()+6)%7||7;return baseAt(dkey(addDays(d,-back)))}
+function monthBase(){const d=new Date();d.setHours(0,0,0,0);let m=new Date(d.getFullYear(),d.getMonth()-1,d.getDate());
+  if(m.getMonth()!==((d.getMonth()+11)%12))m=new Date(d.getFullYear(),d.getMonth(),0);return baseAt(dkey(m))}
+function dTile(lbl,b,lastK,cur,u){
+  const t=b?parse(b.target):null,since=t?`since ${MON[t.getMonth()]} ${t.getDate()}`:'';
+  if(!b||b.k>=lastK)return `<div class="tile"><small>${lbl}</small><b>—</b><span class="ts">${since}</span></div>`;
+  const d=cv(cur)-cv(b.w);
+  return `<div class="tile"><small>${lbl}</small><b class="${d>0.05?'up':d<-0.05?'down':''}">${d>0.05?'+':''}${Math.abs(d)<0.05?'0.0':w1(d)}<span>${u}</span></b><span class="ts">${since}${b.k!==b.target?' · '+MON[parse(b.k).getMonth()]+' '+parse(b.k).getDate()+' weigh-in':''}</span></div>`;
+}
 function vWeight(){
   const ks=Object.keys(S.weights).sort(),u=S.settings.unit;
   if(!ks.length) return logBtn()+vPlan().top+`<div class="card empty">No weight logged yet<br>Tap + to add your weight</div>`;
@@ -428,10 +444,12 @@ function vWeight(){
       <span class="delta ${d>0?'up':d<0?'down':''}">${d==null||Math.abs(d)<.05?'':(d>0?'+':'')+w1(d)}</span>
       <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')">×</button></span></div>`});
   const P=vPlan();
-  return logBtn()+P.top+`<div class="tiles">
-    <div class="tile"><small>Current</small><b>${w1(cv(cur))}<span>${u}</span></b></div>
-    <div class="tile"><small>${wRange?wRange+' days':'Total'}</small><b class="${diff>0?'up':diff<0?'down':''}">${diff>0?'+':''}${w1(diff)}</b></div>
-    <div class="tile"><small>To goal</small><b>${toGo==null?'—':w1(Math.abs(toGo))}${toGo==null?'':'<span>'+u+'</span>'}</b></div>
+  const wk=weekBase(),mo=monthBase();
+  return logBtn()+P.top+`<div class="tiles t2">
+    <div class="tile"><small>Current</small><b>${w1(cv(cur))}<span>${u}</span></b><span class="ts">${dateLabel(ks.at(-1))}</span></div>
+    <div class="tile"><small>To goal</small><b>${toGo==null?'—':w1(Math.abs(toGo))}${toGo==null?'':'<span>'+u+'</span>'}</b><span class="ts">to ${w1(cv(gw))} ${u}</span></div>
+    ${dTile('This week',wk,ks.at(-1),cur,u)}
+    ${dTile('Month',mo,ks.at(-1),cur,u)}
   </div>
   <div class="card chart"><div class="mh"><span class="eyebrow">Trend</span></div>
     <div class="seg">${rng.map(([v,l])=>`<button class="${wRange===v?'on':''}" onclick="wRange=${v};render()">${l}</button>`).join('')}</div>
@@ -509,6 +527,7 @@ const CHEV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 const CHK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 let prevTab='today',progDay=1,sumId=null,sumFrom='train',progEx=null,pRange=90;
 const T=()=>S.train;
+const repL=e=>e&&e.rmin&&e.rmin<e.reps?e.rmin+'–'+e.reps:String(e.reps);
 const kgs=v=>String(Math.round(num(v)*100)/100);
 const kgL=v=>num(v)?kgs(v)+' kg':'BW';
 function dur(ms,live){const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;
@@ -556,7 +575,7 @@ function vTrain(){
       const sets=ex.reduce((a,e)=>a+e.sets,0),ls=[...S.sessions].reverse().find(s=>nk(s.name)===nk(pName(dow)));
       hero=`<div class="card hero"><div class="ch"><span class="eyebrow" style="color:var(--green)">Today&#39;s session</span><span class="pill sm">${ex.length} EXERCISE${ex.length>1?'S':''}</span></div>
         <div class="hname">${esc(pName(dow))}</div><div class="sub">${sets} sets${ls?' · last time '+Math.max(1,Math.round((ls.end-ls.start)/60000))+' min':''}</div>
-        <div class="xl">${ex.map(e=>`<div class="xrow"><span>${esc(e.name)}</span><span class="m">${e.sets} × ${e.reps}</span></div>`).join('')}</div>
+        <div class="xl">${ex.map(e=>`<div class="xrow"><span>${esc(e.name)}</span><span class="m">${e.sets} × ${repL(e)}</span></div>`).join('')}</div>
         <button class="btn glow" onclick="startSession()">Start session</button></div>`;
     }
   }else{
@@ -587,7 +606,7 @@ function vSession(){
   a.ex.forEach((e,ei)=>{
     const done=e.sets.length&&e.sets.every(s=>s.done),isNow=ei===cur,last=lastFor(e.name,a.id),lb=last&&bestOf(last);
     h+=`<div class="card ex${isNow?' now':''}"><div class="ch" style="align-items:flex-start;gap:10px"><div style="min-width:0"><div class="exn">${esc(e.name)}</div>
-      <div class="exm">Plan ${e.plan.sets} × ${e.plan.reps}${lb?` · last ${kgL(lb.kg)} × ${lb.reps}`:''}</div></div>
+      <div class="exm">Plan ${e.plan.sets} × ${repL(e.plan)}${lb?` · last ${kgL(lb.kg)} × ${lb.reps}`:''}</div></div>
       <span class="bdg${done?' ok':isNow?' now':''}">${done?'DONE':isNow?'NOW':'NEXT'}</span></div>
       <div class="sg lbl" style="margin-top:16px"><span style="text-align:center">Set</span><span style="text-align:center">Kg</span><span style="text-align:center">Reps</span><span></span></div>
       ${e.sets.map((s,si)=>{const ph=phOf(e,si,last);return `<div class="sg${s.done?' done':''}"><span class="n">${si+1}</span>
@@ -602,7 +621,10 @@ function vSession(){
 function phOf(e,si,last){
   let kg='';for(let j=si-1;j>=0;j--)if(e.sets[j].kg!==''){kg=e.sets[j].kg;break}
   if(kg===''&&last){const ls=last.sets.filter(x=>x.done),x=ls[si]||ls.at(-1);if(x)kg=kgs(x.kg)}
-  return {kg,reps:String(e.plan.reps)};
+  let reps='';for(let j=si-1;j>=0;j--)if(e.sets[j].reps!==''){reps=e.sets[j].reps;break}
+  if(reps===''&&last){const ls=last.sets.filter(x=>x.done),x=ls[si]||ls.at(-1);if(x)reps=String(x.reps)}
+  if(reps==='')reps=String(e.plan.rmin||e.plan.reps);
+  return {kg,reps};
 }
 function setSet(ei,si,k,v){const s=S.active&&S.active.ex[ei]&&S.active.ex[ei].sets[si];if(!s)return;s[k]=v.trim().replace(',','.');save()}
 function toggleSet(ei,si){
@@ -620,7 +642,7 @@ function rmSet(ei){const st=S.active.ex[ei].sets;if(st.length>1&&!st.at(-1).done
 function startSession(){
   const d=new Date().getDay(),ex=exList(d);if(!ex.length) return openProgram(d);
   S.active={id:uid(),date:today(),start:Date.now(),name:pName(d),
-    ex:ex.map(e=>({name:e.name.trim(),plan:{sets:e.sets,reps:e.reps},sets:Array.from({length:e.sets},()=>({kg:'',reps:'',done:false}))}))};
+    ex:ex.map(e=>({name:e.name.trim(),plan:{sets:e.sets,reps:e.reps,rmin:e.rmin||null},sets:Array.from({length:e.sets},()=>({kg:'',reps:'',done:false}))}))};
   save();tab='train';render();scrollTo({top:0});
 }
 function finishSession(){
@@ -706,6 +728,16 @@ function pchart(pts){
     <text x="${W-PX}" y="${H-4}" text-anchor="end" fill="#5c5e63" font-size="10" font-weight="800">${MON[d1.getMonth()]} ${d1.getDate()}</text></svg>`;
 }
 
+/* PRIME program, loaded once */
+(function(){if(!S.train||S.train.seed==='prime-2026-12')return;
+  const E=(name,sets)=>name==='Пресс'?{id:uid(),name,sets,reps:15}:{id:uid(),name,sets,reps:12,rmin:8};
+  const BACK='Спина · горизонтальная тяга',BR='Брахиалис · канат, нижний блок';
+  S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E(BR,3),E('Разгибания кистей',3),E('Пресс',2)]};
+  S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E(BR,3),E('Сгибания кистей',3),E('Пресс',2)]};
+  S.train.prog[5]={name:'Ноги + спина + руки',ex:[E('Жим ногами',3),E('Румынская тяга',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E('Сгибания кистей',2),E('Разгибания кистей',2),E('Пресс',2)]};
+  S.train.days=[1,3,5];S.train.seed='prime-2026-12';save();
+})();
+
 /* program editor */
 function toggleDay(d){const t=T(),i=t.days.indexOf(d);if(i>=0)t.days.splice(i,1);else{t.days.push(d);if(!t.prog[d])t.prog[d]={name:'',ex:[]}}save();render()}
 function openProgram(d){progDay=d;if(!T().prog[d])T().prog[d]={name:'',ex:[]};go('program')}
@@ -717,7 +749,7 @@ function vProgram(){
   ${p.ex.map((e,i)=>`<div class="card" style="padding:18px"><div class="exh"><span class="num">${i+1}</span>
     <label class="f" style="flex:1;margin:0;min-width:0"><span>Exercise</span><input value="${esc(e.name)}" placeholder="e.g. Bench press" maxlength="40" autocomplete="off" onchange="eSet(${i},this.value)"></label>
     <button class="rm" aria-label="Remove exercise" onclick="eDel(${i})">×</button></div>
-    <div class="ch" style="gap:10px;margin-top:12px">${stp(i,'sets','Sets',e.sets)}${stp(i,'reps','Reps',e.reps)}</div></div>`).join('')}
+    <div class="ch" style="gap:10px;margin-top:12px">${stp(i,'sets','Sets',e.sets)}<div class="stp"><span class="lbl">Reps</span><input class="rin" type="text" autocomplete="off" value="${repL(e)}" placeholder="10 or 8-12" aria-label="Reps" onchange="eReps(${i},this.value)"></div></div></div>`).join('')}
   <button class="addex" onclick="eAdd()">+ ADD EXERCISE</button>
   <button class="btn glow" onclick="saveProgram()">Save program</button>`;
 }
@@ -726,6 +758,11 @@ function eSet(i,v){T().prog[progDay].ex[i].name=v.trim();save()}
 function eStep(i,k,d){const e=T().prog[progDay].ex[i];e[k]=Math.min(k==='sets'?10:100,Math.max(1,e[k]+d));save();render()}
 function eAdd(){T().prog[progDay].ex.push({id:uid(),name:'',sets:3,reps:10});save();render();
   setTimeout(()=>{const ins=document.querySelectorAll('.exh input');const el=ins[ins.length-1];if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.focus()}},60)}
+function eReps(i,v){const e=T().prog[progDay].ex[i],m=String(v).trim().match(/^(\d{1,3})(?:\s*[-–—]\s*(\d{1,3}))?$/);
+  if(!m){toast('Reps: a number or a range like 8-12');return render()}
+  let a=+m[1],b=m[2]?+m[2]:null;if(b!=null&&b<a)[a,b]=[b,a];
+  if(a<1||(b||a)>100){toast('Reps: 1 to 100');return render()}
+  if(b!=null&&b!==a){e.rmin=a;e.reps=b}else{e.reps=a;delete e.rmin}save();render()}
 function eDel(i){T().prog[progDay].ex.splice(i,1);save();render()}
 function saveProgram(){const p=T().prog[progDay];document.activeElement&&document.activeElement.blur();
   p.ex=p.ex.filter(e=>e.name&&e.name.trim());save();toast('Program saved');go('settings')}
