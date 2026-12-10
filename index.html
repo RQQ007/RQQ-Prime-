@@ -423,6 +423,37 @@ function baseAt(target){const k=S.weights[target]!=null?target:(wOnOrBefore(targ
 function weekBase(){const d=new Date();d.setHours(0,0,0,0);const back=(d.getDay()+6)%7||7;return baseAt(dkey(addDays(d,-back)))}
 function monthBase(){const d=new Date();d.setHours(0,0,0,0);let m=new Date(d.getFullYear(),d.getMonth()-1,d.getDate());
   if(m.getMonth()!==((d.getMonth()+11)%12))m=new Date(d.getFullYear(),d.getMonth(),0);return baseAt(dkey(m))}
+/* plan weight on any day: straight line between checkpoints */
+function planAt(k){const T=parse(k).getTime(),P=PLAN.map(([d,w])=>[parse(d).getTime(),w]);
+  if(T<=P[0][0]){const s=(P[1][1]-P[0][1])/(P[1][0]-P[0][0]);return P[0][1]+s*(T-P[0][0])}
+  for(let i=1;i<P.length;i++)if(T<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0])}
+  return P.at(-1)[1]}
+const mdy=d=>`${MON[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}`;
+function heroCur(ks,cur,u){
+  const lk=ks.at(-1),dv=cur-planAt(lk),first=S.weights[ks[0]],lost=cur-first,goal=PLAN.at(-1)[1];
+  const b=baseAt(dkey(addDays(parse(lk),-28)));let pace=null;
+  if(b&&b.k<lk){const dd=(parse(lk)-parse(b.k))/864e5;if(dd>=7)pace=(cur-b.w)/dd*7}
+  let eta='—';
+  if(cur<=goal)eta='Reached';
+  else if(pace!=null&&pace<-0.01)eta=mdy(addDays(parse(lk),Math.ceil((cur-goal)/(-pace)*7)));
+  const vs=Math.abs(dv)<0.05?'Exactly on plan':dv<0?`${w1(cv(-dv))} ${u} ahead of plan`:`${w1(cv(dv))} ${u} behind plan`;
+  return `<div class="card cp">
+    <div class="cp-top"><span class="eyebrow">Current weight</span><span class="pill sm">${dateLabel(lk).split(', ')[1]}</span></div>
+    <div class="cp-goal">${w1(cv(cur))}<span>${u}</span></div>
+    <div class="cp-by ${dv<=0.05?'down':'up'}">${vs}</div>
+    <div class="cp-row"><span>Since start · ${mdy(parse(ks[0]))}</span><b class="${lost<-0.05?'down':lost>0.05?'up':''}">${lost>0.05?'+':''}${Math.abs(lost)<0.05?'0.0':w1(cv(lost))} ${u}</b></div>
+    <div class="cp-row"><span>Avg pace · 4 weeks</span><b class="${pace!=null&&pace<-0.01?'down':pace>0.01?'up':''}">${pace==null?'—':(pace>0.005?'+':'')+w1(cv(pace))+' '+u+'/wk'}</b></div>
+    <div class="cp-row"><span>${w1(cv(goal))} ${u} at this pace</span><b>${eta}</b></div>
+  </div>`;
+}
+function cpTile(cur,u){
+  const t=today(),ai=PLAN.findIndex(([k])=>k>=t);
+  if(ai<0)return `<div class="tile"><small>Plan</small><b>Done</b><span class="ts">${PLAN.filter((_,i)=>cpStatus(i)==='ok').length} of ${PLAN.length} passed</span></div>`;
+  const [k,kg]=PLAN[ai],d=parse(k),days=Math.round((d-parse(t))/864e5),left=cv(cur)-cv(kg);
+  return `<div class="tile"><small>Checkpoint ${ai+1}/${PLAN.length}</small><b>${w1(cv(kg))}<span>${u}</span></b>
+    <span class="ts">by ${MON[d.getMonth()]} ${d.getDate()} · ${days===0?'today':days===1?'1 day':days+' days'}</span>
+    <span class="ts ${left>0.05?'':'down'}">${left>0.05?w1(left)+' '+u+' to go':'On target'}</span></div>`;
+}
 function dTile(lbl,b,lastK,cur,u){
   const t=b?parse(b.target):null,since=t?`since ${MON[t.getMonth()]} ${t.getDate()}`:'';
   if(!b||b.k>=lastK)return `<div class="tile"><small>${lbl}</small><b>—</b><span class="ts">${since}</span></div>`;
@@ -445,8 +476,8 @@ function vWeight(){
       <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')">×</button></span></div>`});
   const P=vPlan();
   const wk=weekBase(),mo=monthBase();
-  return logBtn()+P.top+`<div class="tiles t2">
-    <div class="tile"><small>Current</small><b>${w1(cv(cur))}<span>${u}</span></b><span class="ts">${dateLabel(ks.at(-1))}</span></div>
+  return logBtn()+heroCur(ks,cur,u)+`<div class="tiles t2">
+    ${cpTile(cur,u)}
     <div class="tile"><small>To goal</small><b>${toGo==null?'—':w1(Math.abs(toGo))}${toGo==null?'':'<span>'+u+'</span>'}</b><span class="ts">to ${w1(cv(gw))} ${u}</span></div>
     ${dTile('This week',wk,ks.at(-1),cur,u)}
     ${dTile('Month',mo,ks.at(-1),cur,u)}
