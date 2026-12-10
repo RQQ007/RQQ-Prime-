@@ -205,6 +205,21 @@ nav .plus svg{width:30px;height:30px}
 .rin{margin-top:6px!important;height:44px;text-align:center;font-size:20px!important;font-weight:900;padding:0 6px!important}
 .tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ts{display:block;font-size:10px;color:var(--mut);font-weight:800;letter-spacing:.06em;margin-top:4px;text-transform:uppercase}
+.cpw-n{font-size:44px;font-weight:900;line-height:1;letter-spacing:-.02em}.cpw-n span{font-size:18px;color:var(--mut);margin-left:4px}
+.wu{font-size:14px;color:var(--mut);margin-left:4px;font-weight:800}
+.wwb{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.acg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.acg.lbl span{text-align:center}
+.ac{height:46px;border-radius:12px;background:var(--card2);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.ac.fut{background:transparent;color:#5c5e63}.ac.pl{border-color:#2a3a27}.ac.miss{border-color:#6a2626}.ac.tdy{border-color:#fff}
+.ac .dots{display:flex;gap:3px;height:6px;margin-top:5px}
+.dots i,.leg i{width:6px;height:6px;border-radius:50%;display:block}.leg i{width:8px;height:8px}
+.dt{background:var(--green)}.df{background:var(--blue)}.dw{background:#fff}
+.leg{display:flex;justify-content:center;gap:16px;margin-top:14px;font-size:12px;font-weight:800;color:#c9cacd}.leg span{display:flex;align-items:center;gap:6px}
+.yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;margin-top:12px}
+.ymh{display:flex;justify-content:space-between;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--mut)}
+.ymg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.ymg i{aspect-ratio:1;border-radius:2px;background:#1e1f23;display:block}.ymg i.e{background:transparent}.ymg i.fu{background:#0f1012}
+.ymg i.on{background:var(--green);box-shadow:0 0 6px rgba(63,154,48,.6)}.ymg i.td{outline:1.5px solid #fff}
 .addex{width:100%;border:1.5px dashed #2f3136;background:transparent;color:var(--green);border-radius:20px;padding:18px;font-weight:900;font-size:14px;letter-spacing:.1em;min-height:56px}
 /* my foods */
 .mac{font-size:12px;font-weight:800}.mac .p{color:var(--blue)}.mac .f{color:var(--violet)}.mac .c{color:var(--orange)}
@@ -261,7 +276,7 @@ nav button.lv::before{content:"";position:absolute;top:0;right:calc(50% - 20px);
 
 <script>
 const KEY='today-app-v1';
-const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[]};
+const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[],waist:{}};
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const DOWF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -270,7 +285,7 @@ const LB=2.20462;
 
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[]};}
+    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[],waist:s.waist||{}};}
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF));
 }
@@ -308,15 +323,15 @@ function totals(k){
 
 /* ---------- render ---------- */
 function render(){
-  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program'};
+  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity'};
   $('#title').textContent=titles[tab];
   $('#eyebrow').textContent=eyebrowFor();
   renderAvatar($('#avatar'));
   const showDays=tab==='today'||tab==='diary';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
-  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram}[tab]();
-  const nt={progress:'train',summary:'train'}[tab]||tab;
+  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity}[tab]();
+  const nt={progress:'train',summary:'train',activity:'train'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
   $('#wFab').style.display=tab==='weight'?'':'none';
@@ -453,6 +468,76 @@ function cpTile(cur,u){
     <span class="ts">by ${MON[d.getMonth()]} ${d.getDate()} · ${days===0?'today':days===1?'1 day':days+' days'}</span>
     <span class="ts ${left>0.05?'':'down'}">${left>0.05?w1(left)+' '+u+' to go':'On target'}</span></div>`;
 }
+const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let actMode='month',actOff=0,actYear=new Date().getFullYear();
+function actSets(){const tr=new Set(S.sessions.map(s=>s.date)),fd=new Set(Object.keys(S.meals).filter(k=>(S.meals[k]||[]).length)),wg=new Set(Object.keys(S.weights));
+  const all=[...tr,...fd,...wg].sort();return {tr,fd,wg,start:all[0]||today()}}
+function vActivity(){
+  const A=actSets(),seg=`<div class="seg" style="margin:0 0 14px">${[['month','Month'],['year','Year']].map(([k,l])=>`<button class="${actMode===k?'on':''}" onclick="actMode='${k}';render()">${l}</button>`).join('')}</div>`;
+  return backBtn('train','Train')+seg+(actMode==='month'?actMonth(A):actYearV(A));
+}
+const chevR=()=>CHEV.replace('stroke="#8e9096"','stroke="currentColor"');
+function actMonth(A){
+  const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+actOff,1),y=m.getFullYear(),mo=m.getMonth(),len=new Date(y,mo+1,0).getDate(),first=(m.getDay()+6)%7,tk=today(),days=T().days;
+  let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
+  let nT=0,nP=0,nF=0,nW=0,el=0;
+  for(let d=1;d<=len;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,fut=k>tk,isT=k===tk,plan=days.includes(new Date(y,mo,d).getDay()),t=A.tr.has(k),f=A.fd.has(k),w=A.wg.has(k);
+    if(!fut&&k>=A.start){el++;if(t)nT++;if(f)nF++;if(w)nW++;if(plan)nP++}
+    const miss=!fut&&!isT&&plan&&!t&&k>=A.start;
+    cells+=`<div class="ac${fut?' fut':''}${fut&&plan?' pl':''}${miss?' miss':''}${isT?' tdy':''}"><span>${d}</span><span class="dots">${t?'<i class="dt"></i>':''}${f?'<i class="df"></i>':''}${w?'<i class="dw"></i>':''}</span></div>`}
+  const nx=actOff<0;
+  return `<div class="card" style="padding:18px 16px"><div class="ch"><button class="ib" aria-label="Previous month" onclick="actOff--;render()">${CHEVL}</button><span style="font-size:18px;font-weight:900">${MONF[mo]} ${y}</span><button class="ib" aria-label="Next month" ${nx?'':'disabled style="opacity:.35"'} onclick="actOff++;render()">${chevR()}</button></div>
+    <div class="acg lbl" style="margin-top:14px">${DS.map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="acg" style="margin-top:6px">${cells}</div>
+    <div class="leg"><span><i class="dt"></i>Workout</span><span><i class="df"></i>Food</span><span><i class="dw"></i>Weigh-in</span></div></div>
+  <div class="tiles"><div class="tile"><small>Workouts</small><b class="down">${nT}${nP?`<span>/ ${nP}</span>`:''}</b></div><div class="tile"><small>Food days</small><b style="color:var(--blue)">${nF}<span>/ ${el}</span></b></div><div class="tile"><small>Weigh-ins</small><b>${nW}<span>/ ${el}</span></b></div></div>`;
+}
+function actYearV(A){
+  const y=actYear,tk=today(),cy=new Date().getFullYear(),cm=new Date().getMonth();let html='',tot=0,best=0,bestM=null;
+  for(let mo=0;mo<12;mo++){const len=new Date(y,mo+1,0).getDate(),first=(new Date(y,mo,1).getDay()+6)%7;let c='',n=0;
+    for(let i=0;i<first;i++)c+='<i class="e"></i>';
+    for(let d=1;d<=len;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,t=A.tr.has(k);if(t)n++;c+=`<i class="${t?'on':k>tk?'fu':''}${k===tk?' td':''}"></i>`}
+    tot+=n;if(n>best){best=n;bestM=mo}
+    html+=`<div><div class="ymh"><span${y===cy&&mo===cm?' style="color:#fff"':''}>${MON[mo]}</span><span class="down">${n||''}</span></div><div class="ymg">${c}</div></div>`}
+  const need=T().days.length,wk={};
+  S.sessions.forEach(s=>{if(!s.date.startsWith(y+'-'))return;const d=parse(s.date),m=dkey(addDays(d,-((d.getDay()+6)%7)));(wk[m]=wk[m]||new Set()).add(s.date)});
+  const full=need?Object.values(wk).filter(x=>x.size>=need).length:0;
+  return `<div class="card" style="padding:18px 16px"><div class="ch"><button class="ib" aria-label="Previous year" onclick="actYear--;render()">${CHEVL}</button><span style="font-size:22px;font-weight:900">${y}</span><button class="ib" aria-label="Next year" ${y<cy?'':'disabled style="opacity:.35"'} onclick="actYear++;render()">${chevR()}</button></div>
+    <div class="ch lbl" style="margin-top:12px"><span>Workouts by day</span><span class="down">${tot}</span></div>
+    <div class="yg">${html}</div></div>
+  <div class="tiles"><div class="tile"><small>Workouts</small><b class="down">${tot}</b></div><div class="tile"><small>Full weeks${need?' · '+need+'/'+need:''}</small><b>${full}</b></div><div class="tile"><small>Best month</small><b>${bestM==null?'—':MON[bestM]}</b></div></div>`;
+}
+function cpWide(cur,u,toGo,gw){
+  const t=today(),ai=PLAN.findIndex(([k])=>k>=t),goalRow=`<div class="cp-row"><span>To goal · ${w1(cv(gw))} ${u}</span><b>${toGo==null?'—':toGo<=0.05?'Reached':w1(Math.abs(toGo))+' '+u}</b></div>`;
+  if(ai<0)return `<div class="card cp"><div class="eyebrow">Plan complete</div><div class="cp-by" style="margin-top:8px">${PLAN.filter((_,i)=>cpStatus(i)==='ok').length} of ${PLAN.length} checkpoints passed</div>${goalRow}</div>`;
+  const [k,kg]=PLAN[ai],days=Math.round((parse(k)-parse(t))/864e5),left=cv(cur)-cv(kg);
+  const prev=ai>0?PLAN[ai-1][1]:kg+0.8,pct=Math.max(0,Math.min(100,(prev-cur)/(prev-kg)*100));
+  return `<div class="card cp">
+    <div class="cp-top"><span class="eyebrow">Checkpoint ${ai+1} of ${PLAN.length}</span><span class="pill sm">${days===0?'TODAY':days===1?'1 DAY LEFT':days+' DAYS LEFT'}</span></div>
+    <div class="ch" style="align-items:flex-end;margin-top:14px"><div class="cpw-n">${w1(cv(kg))}<span>${u}</span></div>
+      <div style="text-align:right"><div class="lbl">by</div><div style="font-weight:900;font-size:15px;margin-top:2px">${dateLabel(k)}</div></div></div>
+    <div class="pbar" style="margin-top:14px"><i style="width:${pct}%"></i></div>
+    <div class="cp-row"><span>${left>0.05?'Left to checkpoint':'Checkpoint'}</span><b class="${left>0.05?'':'down'}">${left>0.05?w1(left)+' '+u:'On target'}</b></div>
+    ${goalRow}
+  </div>`;
+}
+function waistSpark(ks){
+  if(ks.length<2)return '';
+  const W=320,H=56,vals=ks.map(k=>S.waist[k]);let mn=Math.min(...vals),mx=Math.max(...vals);if(mx-mn<1){mn-=.5;mx+=.5}
+  const X=i=>6+i*(W-12)/(ks.length-1),Y=v=>6+(1-(v-mn)/(mx-mn))*(H-12),pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:12px" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(vals.length-1)}" cy="${Y(vals.at(-1))}" r="4" fill="var(--green)" stroke="#000" stroke-width="2"/></svg>`;
+}
+function waistCard(){
+  const ks=Object.keys(S.waist).sort();
+  if(!ks.length)return `<div class="card"><div class="ch"><span class="eyebrow">Waist</span><span class="lbl">Mondays</span></div><div class="hint">Log it on Monday morning together with your weight</div></div>`;
+  const cur=S.waist[ks.at(-1)],prev=ks.length>1?S.waist[ks.at(-2)]:null,first=S.waist[ks[0]],d=prev==null?null:cur-prev,all=cur-first;
+  const f=x=>(x>0.05?'+':'')+(Math.abs(x)<0.05?'0.0':x.toFixed(1)),cls=x=>x<-0.05?'down':x>0.05?'up':'';
+  return `<div class="card"><div class="ch"><span class="eyebrow">Waist</span><span class="lbl">${dateLabel(ks.at(-1))}</span></div>
+    <div class="ch" style="align-items:flex-end;margin-top:12px"><div style="font-size:32px;font-weight:900;line-height:1">${cur.toFixed(1)}<span class="wu">cm</span></div>
+      <div style="text-align:right"><div class="${d==null?'':cls(d)}" style="font-weight:900;font-size:16px">${d==null?'—':f(d)+' cm'}</div><div class="lbl" style="margin-top:2px">vs last time</div></div></div>
+    ${waistSpark(ks)}
+    <div class="cp-row"><span>Since start · ${mdy(parse(ks[0]))}</span><b class="${cls(all)}">${f(all)} cm</b></div></div>`;
+}
 function dTile(lbl,b,lastK,cur,u){
   const t=b?parse(b.target):null,since=t?`since ${MON[t.getMonth()]} ${t.getDate()}`:'';
   if(!b||b.k>=lastK)return `<div class="tile"><small>${lbl}</small><b>—</b><span class="ts">${since}</span></div>`;
@@ -475,12 +560,11 @@ function vWeight(){
       <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')">×</button></span></div>`});
   const P=vPlan();
   const wk=weekBase(),mo=monthBase();
-  return logBtn()+heroCur(ks,cur,u)+`<div class="tiles t2">
-    ${cpTile(cur,u)}
-    <div class="tile"><small>To goal</small><b>${toGo==null?'—':w1(Math.abs(toGo))}${toGo==null?'':'<span>'+u+'</span>'}</b><span class="ts">to ${w1(cv(gw))} ${u}</span></div>
+  return logBtn()+heroCur(ks,cur,u)+cpWide(cur,u,toGo,gw)+`<div class="tiles t2">
     ${dTile('This week',wk,ks.at(-1),cur,u)}
     ${dTile('Month',mo,ks.at(-1),cur,u)}
   </div>
+  ${waistCard()}
   <div class="card chart"><div class="mh"><span class="eyebrow">Trend</span></div>
     <div class="seg">${rng.map(([v,l])=>`<button class="${wRange===v?'on':''}" onclick="wRange=${v};render()">${l}</button>`).join('')}</div>
     ${chart(pts)}
@@ -622,7 +706,8 @@ function vTrain(){
     <div class="tile"><small>Avg time</small><b>${n?avg:'—'}${n?'<span>min</span>':''}</b></div>
   </div>
   <button class="card link" onclick="go('progress')"><div><div class="eyebrow">Progress</div>
-    <div class="lt">${n?`${exN} exercise${exN===1?'':'s'} tracked · ${n} session${n===1?'':'s'}`:'Charts appear after your first session'}</div></div>${CHEV}</button>`;
+    <div class="lt">${n?`${exN} exercise${exN===1?'':'s'} tracked · ${n} session${n===1?'':'s'}`:'Charts appear after your first session'}</div></div>${CHEV}</button>
+  <button class="card link" onclick="go('activity')"><div><div class="eyebrow">Activity</div><div class="lt">Calendar · month and year</div></div>${CHEV}</button>`;
 }
 
 function vSession(){
@@ -954,14 +1039,27 @@ function openWeight(){
   const ks=Object.keys(S.weights).sort(),u=S.settings.unit,t=today();
   const pre=S.weights[t]??(ks.length?S.weights[ks.at(-1)]:null);
   openSheet(`<h2>Log weight</h2>
-    <label class="f"><span>Date</span><input id="wD" type="date" value="${t}" max="${t}"></label>
+    <label class="f"><span>Date</span><input id="wD" type="date" value="${t}" max="${t}" onchange="wDateChg()"></label>
     <label class="f"><span>Weight, ${u}</span><input id="wV" type="number" inputmode="decimal" step="0.1" value="${pre!=null?w1(cv(pre)):''}"></label>
+    <div id="wWaist" class="wwb"><div class="ch"><span class="eyebrow" style="color:var(--green)">Monday · waist</span><span class="lbl">once a week</span></div>
+      <label class="f"><span>Waist, cm</span><input id="wW" type="text" inputmode="decimal" autocomplete="off"></label>
+      <div class="hint">Morning, before food, tape at the navel. Optional.</div></div>
     <button class="btn" onclick="addWeight()">Save</button>`);
+  wDateChg();
+}
+function wDateChg(){
+  const k=$('#wD').value||today(),box=$('#wWaist');if(!box)return;
+  const mon=parse(k).getDay()===1;box.style.display=mon?'':'none';
+  const ks=Object.keys(S.waist).filter(x=>x<k).sort(),last=ks.length?S.waist[ks.at(-1)]:null,i=$('#wW');
+  i.value=S.waist[k]!=null?S.waist[k]:'';i.placeholder=last!=null?'last: '+last.toFixed(1):'e.g. 92.0';
 }
 function addWeight(){
   const d=$('#wD').value||today(),v=num($('#wV').value);
   if(!v||v<20||v>700) return toast('Enter a valid weight');
-  S.weights[d]=Math.round(toKg(v)*100)/100;save();closeSheet();if(tab!=='weight')tab='weight';render();toast('Weight saved');
+  const wi=$('#wW'),wv=wi&&parse(d).getDay()===1&&wi.value.trim()?num(wi.value):null;
+  if(wv!=null&&(wv<40||wv>200)) return toast('Check the waist, cm');
+  S.weights[d]=Math.round(toKg(v)*100)/100;if(wv!=null)S.waist[d]=Math.round(wv*10)/10;
+  save();closeSheet();if(tab!=='weight')tab='weight';render();toast(wv!=null?'Weight and waist saved':'Weight saved');
 }
 function delWeight(k){delete S.weights[k];save();render();if($('#sheet').classList.contains('open')&&$('#hList'))openHistory()}
 function openHistory(){
@@ -970,8 +1068,15 @@ function openHistory(){
     hist+=`<div class="hrow"><span class="d">${dateLabel(k)}</span><span class="r">
       <span class="delta ${d>0?'up':d<0?'down':''}">${d==null||Math.abs(d)<.05?'':(d>0?'+':'')+w1(d)}</span>
       <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')" aria-label="Delete">×</button></span></div>`});
-  openSheet(`<h2>History</h2><div class="eyebrow" style="margin-top:4px">${ks.length} weigh-in${ks.length===1?'':'s'}</div><div id="hList" style="margin-top:10px">${hist||'<div class="empty small">No weigh-ins yet</div>'}</div>`);
+  openSheet(`<h2>History</h2><div class="eyebrow" style="margin-top:4px">${ks.length} weigh-in${ks.length===1?'':'s'}</div><div id="hList" style="margin-top:10px">${hist||'<div class="empty small">No weigh-ins yet</div>'}</div><button class="btn ghost" onclick="openWaistHist()">Waist history</button>`);
 }
+function openWaistHist(){
+  const ks=Object.keys(S.waist).sort(),rev=[...ks].reverse();let h='';
+  rev.forEach((k,i)=>{const p=rev[i+1],d=p?S.waist[k]-S.waist[p]:null;
+    h+=`<div class="hrow"><span class="d">${dateLabel(k)}</span><span class="r"><span class="delta ${d>0?'up':d<0?'down':''}">${d==null||Math.abs(d)<.05?'':(d>0?'+':'')+d.toFixed(1)}</span><span>${S.waist[k].toFixed(1)} cm</span><button class="x" onclick="delWaist('${k}')" aria-label="Delete">×</button></span></div>`});
+  openSheet(`<button class="back" onclick="openHistory()">${CHEVL}WEIGHT HISTORY</button><h2>Waist history</h2><div class="eyebrow" style="margin-top:4px">${ks.length} measurement${ks.length===1?'':'s'}</div><div id="wHList" style="margin-top:10px">${h||'<div class="empty small">No measurements yet.<br>Add one on Monday with your weight.</div>'}</div>`);
+}
+function delWaist(k){delete S.waist[k];save();render();openWaistHist()}
 
 /* ---------- data ---------- */
 function exportData(){
