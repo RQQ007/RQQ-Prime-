@@ -436,7 +436,7 @@ function vWeight(){
   const cutoff=wRange?dkey(addDays(new Date(),-wRange+1)):'';
   const pts=ks.filter(k=>k>=cutoff);
   const first=pts.length?S.weights[pts[0]]:cur, diff=cv(cur)-cv(first);
-  const gw=S.settings.goalWeight||PLAN.at(-1)[1], toGo=gw?cv(cur)-cv(gw):null;
+  const gw=PLAN.at(-1)[1], toGo=gw?cv(cur)-cv(gw):null;
   const rng=[[7,'7D'],[30,'30D'],[90,'90D'],[0,'ALL']];
   let hist='';const rev=[...ks].reverse().slice(0,60);
   rev.forEach((k,i)=>{const prev=rev[i+1],d=prev?cv(S.weights[k])-cv(S.weights[prev]):null;
@@ -462,7 +462,7 @@ function chart(pts){
   if(pts.length<2) return `<div class="empty small">Log at least 2 days to see the trend</div>`;
   const W=320,H=170,PX=8,PT=14,PB=22;
   const vals=pts.map(k=>cv(S.weights[k]));
-  const gw=cv(S.settings.goalWeight||PLAN.at(-1)[1]);
+  const gw=cv(PLAN.at(-1)[1]);
   let mn=Math.min(...vals),mx=Math.max(...vals);
   if(mx-mn<1){mn-=.5;mx+=.5} const p=(mx-mn)*.15;mn-=p;mx+=p;
   const t0=parse(pts[0]).getTime(),span=(parse(pts.at(-1)).getTime()-t0)||1;
