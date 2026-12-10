@@ -267,7 +267,7 @@ nav button.lv::before{content:"";position:absolute;top:0;right:calc(50% - 20px);
   <button data-t="train" onclick="go('train')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>TRAIN</button>
 </nav>
 
-<button class="fab" id="wFab" onclick="openWeight()" aria-label="Log weight" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet" onmousedown="if(event.target.closest('button'))event.preventDefault()"></div>
 <div class="toast" id="toast"></div>
@@ -334,7 +334,7 @@ function render(){
   const nt={progress:'train',summary:'train',activity:'train'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
-  $('#wFab').style.display=tab==='weight'?'':'none';
+ 
 }
 function renderAvatar(el){
   const g=S.settings;
