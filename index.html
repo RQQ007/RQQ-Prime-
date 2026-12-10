@@ -431,7 +431,7 @@ function planAt(k){const T=parse(k).getTime(),P=PLAN.map(([d,w])=>[parse(d).getT
 const mdy=d=>`${MON[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}`;
 function heroCur(ks,cur,u){
   const lk=ks.at(-1),dv=cur-planAt(lk),first=S.weights[ks[0]],lost=cur-first,goal=PLAN.at(-1)[1];
-  const b=baseAt(dkey(addDays(parse(lk),-28)));let pace=null;
+  const b=baseAt(dkey(addDays(parse(lk),-14)));let pace=null;
   if(b&&b.k<lk){const dd=(parse(lk)-parse(b.k))/864e5;if(dd>=7)pace=(cur-b.w)/dd*7}
   let eta='—';
   if(cur<=goal)eta='Reached';
@@ -442,8 +442,7 @@ function heroCur(ks,cur,u){
     <div class="cp-goal">${w1(cv(cur))}<span>${u}</span></div>
     <div class="cp-by ${dv<=0.05?'down':'up'}">${vs}</div>
     <div class="cp-row"><span>Since start · ${mdy(parse(ks[0]))}</span><b class="${lost<-0.05?'down':lost>0.05?'up':''}">${lost>0.05?'+':''}${Math.abs(lost)<0.05?'0.0':w1(cv(lost))} ${u}</b></div>
-    <div class="cp-row"><span>Avg pace · 4 weeks</span><b class="${pace!=null&&pace<-0.01?'down':pace>0.01?'up':''}">${pace==null?'—':(pace>0.005?'+':'')+w1(cv(pace))+' '+u+'/wk'}</b></div>
-    <div class="cp-row"><span>${w1(cv(goal))} ${u} at this pace</span><b>${eta}</b></div>
+    <div class="cp-row"><span>Avg pace · 2 weeks</span><b class="${pace!=null&&pace<-0.01?'down':pace>0.01?'up':''}">${pace==null?'—':(pace>0.005?'+':'')+w1(cv(pace))+' '+u+'/wk'}</b></div>
   </div>`;
 }
 function cpTile(cur,u){
@@ -487,7 +486,7 @@ function vWeight(){
     ${chart(pts)}
   </div>
   ${P.list}
-  <div class="card"><div class="eyebrow">History</div>${hist}</div>`;
+  <button class="card link" onclick="openHistory()"><div><div class="eyebrow">History</div><div class="lt">${ks.length} weigh-in${ks.length===1?'':'s'}</div></div>${CHEV}</button>`;
 }
 function chart(pts){
   if(pts.length<2) return `<div class="empty small">Log at least 2 days to see the trend</div>`;
@@ -964,7 +963,15 @@ function addWeight(){
   if(!v||v<20||v>700) return toast('Enter a valid weight');
   S.weights[d]=Math.round(toKg(v)*100)/100;save();closeSheet();if(tab!=='weight')tab='weight';render();toast('Weight saved');
 }
-function delWeight(k){delete S.weights[k];save();render()}
+function delWeight(k){delete S.weights[k];save();render();if($('#sheet').classList.contains('open')&&$('#hList'))openHistory()}
+function openHistory(){
+  const ks=Object.keys(S.weights).sort(),u=S.settings.unit,rev=[...ks].reverse();let hist='';
+  rev.forEach((k,i)=>{const prev=rev[i+1],d=prev?cv(S.weights[k])-cv(S.weights[prev]):null;
+    hist+=`<div class="hrow"><span class="d">${dateLabel(k)}</span><span class="r">
+      <span class="delta ${d>0?'up':d<0?'down':''}">${d==null||Math.abs(d)<.05?'':(d>0?'+':'')+w1(d)}</span>
+      <span>${w1(cv(S.weights[k]))} ${u}</span><button class="x" onclick="delWeight('${k}')" aria-label="Delete">×</button></span></div>`});
+  openSheet(`<h2>History</h2><div class="eyebrow" style="margin-top:4px">${ks.length} weigh-in${ks.length===1?'':'s'}</div><div id="hList" style="margin-top:10px">${hist||'<div class="empty small">No weigh-ins yet</div>'}</div>`);
+}
 
 /* ---------- data ---------- */
 function exportData(){
