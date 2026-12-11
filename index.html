@@ -1318,7 +1318,7 @@ function dial(pct){
 function mstrip(icon,name,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0,left=goal-v;
   return `<div class="ms"><div class="ms-h"><span class="mdot s" style="background:${col}">${ic(icon,18,1.9)}</span><b>${name}</b><span class="ms-v tn">${fmt(v)}<span> / ${fmt(goal)} g</span></span></div>
-    <div class="ms-b"><div class="bar"><i style="width:${w}%;background:${col}"></i></div><span class="lbl">${left>=0?fmt(left)+' g left':fmt(-left)+' g over'}</span></div></div>`;
+    <div class="ms-b"><div class="bar"><i style="width:${w}%;background:${col}"></i></div></div></div>`;
 }
 
 function wDelta(){const i=$('#wV'),el=$('#wDel');if(!i||!el)return;const l=i.dataset.last,v=num(i.value);
