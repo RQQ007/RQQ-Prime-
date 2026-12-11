@@ -853,6 +853,17 @@ function pchart(pts){
   S.train.days=[1,3,5];S.train.seed='prime-2026-12';save();
 })();
 
+/* Friday plan update, applied once */
+(function(){if(!S.train||S.train.fri==='2026-12-11')return;
+  const old=(S.train.prog[5]&&S.train.prog[5].ex)||[];
+  const E=(name,sets,reps)=>{const o=old.find(x=>x.name===name);return {id:o?o.id:uid(),name,sets,reps}};
+  S.train.prog[5]={name:(S.train.prog[5]&&S.train.prog[5].name)||'Ноги + спина + руки',ex:[
+    E('Жим ногами',3,10),E('Спина · вертикальная тяга, узкий хват',3,8),E('Спина · горизонтальная тяга на глубину',3,10),
+    E('Плечи · передняя дельта',3,15),E('Бицепс · EZ-гриф',3,8),E('Сгибания кистей',3,15),E('Разгибания кистей',3,15)]};
+  if(!S.train.days.includes(5))S.train.days.push(5);
+  S.train.fri='2026-12-11';save();
+})();
+
 /* program editor */
 function toggleDay(d){const t=T(),i=t.days.indexOf(d);if(i>=0)t.days.splice(i,1);else{t.days.push(d);if(!t.prog[d])t.prog[d]={name:'',ex:[]}}save();render()}
 function openProgram(d){progDay=d;if(!T().prog[d])T().prog[d]={name:'',ex:[]};go('program')}
