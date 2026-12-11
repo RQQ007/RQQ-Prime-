@@ -220,6 +220,22 @@ nav .plus svg{width:30px;height:30px}
 .ymg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
 .ymg i{aspect-ratio:1;border-radius:2px;background:#1e1f23;display:block}.ymg i.e{background:transparent}.ymg i.fu{background:#0f1012}
 .ymg i.on{background:var(--green);box-shadow:0 0 6px rgba(63,154,48,.6)}.ymg i.td{outline:1.5px solid #fff}
+
+/* rest timer */
+#rest{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 104px);z-index:9;display:flex;align-items:center;gap:14px;background:rgba(16,17,19,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #2a3a27;border-radius:24px;padding:10px 18px 10px 10px;box-shadow:0 0 0 1px rgba(63,154,48,.12),0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(63,154,48,.18);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .3s,visibility .3s,border-color .3s}
+#rest.show{opacity:1;visibility:visible;transform:none}
+.rs-ring{width:48px;height:48px;flex:none;position:relative}
+.rs-ring svg{width:48px;height:48px;transform:rotate(-90deg);display:block}
+.rs-tr{fill:none;stroke:#222327;stroke-width:4}
+.rs-pr{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:0;transition:stroke-dashoffset .25s linear,stroke .3s}
+.rs-ic{position:absolute;inset:0;display:grid;place-items:center;color:var(--green);transition:color .3s}
+.rs-t b{display:block;font-size:28px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-top:2px}
+.rs-t small,.rs-n small{font-size:11px;letter-spacing:.18em;color:var(--mut);font-weight:800}
+.rs-n{margin-left:auto;text-align:right;min-width:0}
+.rs-n div{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#rest.last{border-color:#3a3b40}
+#rest.last .rs-pr{stroke:#fff}#rest.last .rs-ic{color:#fff}
+@media (prefers-reduced-motion:reduce){#rest,.rs-pr{transition:none}}
 .addex{width:100%;border:1.5px dashed #2f3136;background:transparent;color:var(--green);border-radius:20px;padding:18px;font-weight:900;font-size:14px;letter-spacing:.1em;min-height:56px}
 /* my foods */
 .mac{font-size:12px;font-weight:800}.mac .p{color:var(--blue)}.mac .f{color:var(--violet)}.mac .c{color:var(--orange)}
@@ -271,6 +287,7 @@ nav button.lv::before{content:"";position:absolute;top:0;right:calc(50% - 20px);
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet" onmousedown="if(event.target.closest('button'))event.preventDefault()"></div>
 <div class="toast" id="toast"></div>
+<div id="rest" role="timer" aria-label="Rest timer"><div class="rs-ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="rs-tr" cx="24" cy="24" r="19"/><circle class="rs-pr" cx="24" cy="24" r="19"/></svg><span class="rs-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg></span></div><div class="rs-t"><small>REST</small><b>1:00</b></div><div class="rs-n"><small>NEXT</small><div></div></div></div>
 <input type="file" id="importFile" accept="application/json" hidden onchange="importData(this)">
 <input type="file" id="photoFile" accept="image/*" hidden onchange="setPhoto(this)">
 
@@ -731,7 +748,7 @@ function vSession(){
       <div class="ch"><button class="addset" onclick="addSet(${ei})">+ Add set</button>${e.sets.length>1&&!e.sets.at(-1).done?`<button class="addset" style="color:var(--mut)" onclick="rmSet(${ei})">− Remove set</button>`:''}</div></div>`;
   });
   return h+`<button class="btn glow" onclick="finishSession()">Finish session</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="cancelSession()">Cancel session</button>`;
+    <button class="btn ghost" style="margin-top:10px" onclick="cancelSession()">Cancel session</button><div style="height:80px" aria-hidden="true"></div>`;
 }
 function phOf(e,si,last){
   let kg='';for(let j=si-1;j>=0;j--)if(e.sets[j].kg!==''){kg=e.sets[j].kg;break}
@@ -750,7 +767,34 @@ function toggleSet(ei,si){
     if(num(kg)<0||num(kg)>1000) return toast('Check the weight');
     s.kg=kg===''?'0':kgs(kg);s.reps=String(Math.round(num(reps)));s.done=true;
     try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}
+  if(s.done) restStart(ei); else S.active.rest=null;
   save();render();
+}
+/* rest timer: 60 s after each ticked set, hides itself */
+function restNext(a,ei){
+  for(let i=0;i<a.ex.length;i++){const e=a.ex[i],si=e.sets.findIndex(x=>!x.done);if(si<0)continue;
+    if(i!==ei)return e.name;
+    const ph=phOf(e,si,lastFor(e.name,a.id)),kg=e.sets[si].kg!==''?e.sets[si].kg:ph.kg,rp=e.sets[si].reps!==''?e.sets[si].reps:ph.reps;
+    return 'Set '+(si+1)+' · '+(kg!==''?kg+' × ':'')+rp}
+  return 'Finish session';
+}
+function restStart(ei){S.active.rest={end:Date.now()+60000,next:restNext(S.active,ei)}}
+function restTick(){
+  const el=document.getElementById('rest');if(!el)return;
+  const r=S.active&&S.active.rest;
+  if(!r){el.classList.remove('show');return}
+  const left=r.end-Date.now();
+  if(left<=0){S.active.rest=null;save();el.classList.remove('show');
+    if(left>-5000&&document.visibilityState==='visible'){try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(x){}if(tab==='train')toast(r.next.startsWith('Set ')?'Rest over · '+r.next.split(' · ')[0]:'Rest over')}
+    return}
+  if(tab!=='train'){el.classList.remove('show');return}
+  const pr=el.querySelector('.rs-pr'),sec=Math.ceil(left/1000);
+  if(el.dataset.end!==String(r.end)){el.dataset.end=String(r.end);pr.style.transition='none';pr.style.strokeDashoffset=(119.4*(1-left/60000)).toFixed(2);void pr.getBoundingClientRect();pr.style.transition=''}
+  else pr.style.strokeDashoffset=(119.4*(1-left/60000)).toFixed(2);
+  el.querySelector('b').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  el.querySelector('.rs-n div').textContent=r.next;
+  el.classList.toggle('last',sec<=10);
+  el.classList.add('show');
 }
 function addSet(ei){S.active.ex[ei].sets.push({kg:'',reps:'',done:false});save();render()}
 function rmSet(ei){const st=S.active.ex[ei].sets;if(st.length>1&&!st.at(-1).done){st.pop();save();render()}}
@@ -764,7 +808,7 @@ function finishSession(){
   const a=S.active;if(!a)return;
   if(!sesSets(a)){if(confirm('No sets logged yet. Discard this session?')){S.active=null;save();render()}return}
   if(a.ex.some(e=>e.sets.some(s=>!s.done))&&!confirm('Some sets are not marked done. Finish anyway?'))return;
-  const s={...a,end:Date.now(),ex:a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length)};
+  const s={...a,rest:undefined,end:Date.now(),ex:a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length)};
   S.sessions.push(s);S.active=null;save();openSummary(s.id);
 }
 function cancelSession(){if(confirm('Cancel this session? Logged sets will be lost.')){S.active=null;save();render();scrollTo({top:0})}}
@@ -1111,7 +1155,7 @@ function setPhoto(inp){
 }
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 
-const _render=render;render=function(){_render();afterSettings()};
+const _render=render;render=function(){_render();afterSettings();restTick()};
 render();
 
 /* keep the sheet above the iPhone keyboard */
@@ -1127,6 +1171,8 @@ function dayCheck(){const t=today();if(t!==lastDay){if(sel===lastDay)sel=t;lastD
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
 setInterval(dayCheck,60000);
 
+setInterval(restTick,250);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')restTick()});
 setInterval(()=>{const el=document.getElementById('sTimer');if(el&&S.active)el.textContent=dur(Date.now()-S.active.start,1)},1000);
 
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
