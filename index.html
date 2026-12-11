@@ -322,16 +322,6 @@ const cv=kg=>S.settings.unit==='lb'?kg*LB:kg;          // kg -> display unit
 const toKg=v=>S.settings.unit==='lb'?v/LB:v;            // display unit -> kg
 const w1=v=>(Math.round(v*10)/10).toFixed(1);
 let S=load(), tab='today', sel=dkey(new Date()), wRange=30, foodMeal=null;
-/* PRIME cut program seed (Dec 2026) */
-(function(){
-  if(S.train.seed==='prime-cut-2026-12')return;
-  let n=0;const E=(name,sets,reps)=>({id:'pc'+Date.now().toString(36)+(n++),name,sets,reps:reps||10});
-  const BACK='Спина · горизонтальная тяга',BR='Брахиалис · канат, нижний блок';
-  S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',2),E('Бицепс',2),E(BR,2),E('Разгибания кистей',2),E('Пресс',2,15)]};
-  S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',2),E('Бицепс',2),E(BR,2),E('Сгибания кистей',2),E('Пресс',2,15)]};
-  S.train.prog[5]={name:'Ноги + спина + руки',ex:[E('Жим ногами',3),E(BACK,3),E('Плечи',2),E('Трицепс',2),E('Бицепс',2),E('Сгибания кистей',2),E('Разгибания кистей',2),E('Пресс',2,15)]};
-  S.train.days=[1,3,5];S.train.seed='prime-cut-2026-12';save();
-})();
 function dateLabel(k){const d=parse(k);return `${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`}
 
 function totals(k){
@@ -887,26 +877,49 @@ function pchart(pts){
     <text x="${W-PX}" y="${H-4}" text-anchor="end" fill="#5c5e63" font-size="10" font-weight="800">${MON[d1.getMonth()]} ${d1.getDate()}</text></svg>`;
 }
 
-/* PRIME program, loaded once */
-(function(){if(!S.train||S.train.seed==='prime-2026-12')return;
-  const E=(name,sets)=>name==='Пресс'?{id:uid(),name,sets,reps:15}:{id:uid(),name,sets,reps:12,rmin:8};
-  const BACK='Спина · горизонтальная тяга',BR='Брахиалис · канат, нижний блок';
-  S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E(BR,3),E('Разгибания кистей',3),E('Пресс',2)]};
-  S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[E('Грудь',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E(BR,3),E('Сгибания кистей',3),E('Пресс',2)]};
-  S.train.prog[5]={name:'Ноги + спина + руки',ex:[E('Жим ногами',3),E('Румынская тяга',3),E(BACK,3),E('Плечи',2),E('Трицепс',3),E('Бицепс',3),E('Сгибания кистей',2),E('Разгибания кистей',2),E('Пресс',2)]};
-  S.train.days=[1,3,5];S.train.seed='prime-2026-12';save();
-})();
+/* PRIME program: written once per program version, never on later starts.
+   A backup import reloads the app, so an older backup gets the current program too.
+   A workout started before the update is rebuilt with the new list (logged sets kept). */
+const PROG_V=3;
+function progSync(){
+  if(!S.train)return;
+  let ch=false;
+  if(S.train.progV!==PROG_V){
+    const ids={};[1,3,5].forEach(d=>((S.train.prog[d]&&S.train.prog[d].ex)||[]).forEach(e=>{if(!ids[d+e.name])ids[d+e.name]=e.id}));
+    const E=d=>(name,sets,reps,rmin)=>{const o={id:ids[d+name]||uid(),name,sets,reps};if(rmin)o.rmin=rmin;return o};
+    const R=d=>(name,sets)=>name==='Пресс'?E(d)(name,sets,15):E(d)(name,sets,12,8);
+    const BACK='Спина · горизонтальная тяга',BR='Брахиалис · канат, нижний блок';
+    const m=R(1),w=R(3),f=E(5);
+    S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[m('Грудь',3),m(BACK,3),m('Плечи',2),m('Трицепс',3),m('Бицепс',3),m(BR,3),m('Разгибания кистей',3),m('Пресс',2)]};
+    S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[w('Грудь',3),w(BACK,3),w('Плечи',2),w('Трицепс',3),w('Бицепс',3),w(BR,3),w('Сгибания кистей',3),w('Пресс',2)]};
+    S.train.prog[5]={name:'Ноги + спина + руки',ex:[f('Жим ногами',3,10),f('Спина · вертикальная тяга, узкий хват',3,8),f('Спина · горизонтальная тяга на глубину',3,10),
+      f('Плечи · передняя дельта',3,15),f('Бицепс · EZ-гриф',3,8),f('Сгибания кистей',3,15),f('Разгибания кистей',3,15)]};
+    S.train.days=[1,3,5];S.train.seed='prime-2026-12';S.train.progV=PROG_V;S.train.progAt=Date.now();
+    delete S.train.fri;delete S.train.friAt;ch=true;
+  }
+  const a=S.active;
+  if(a&&!a.synced&&a.start<(S.train.progAt||0)){
+    const p=S.train.prog[parse(a.date).getDay()];
+    const names=p?p.ex.filter(e=>e.name&&e.name.trim()).map(e=>e.name.trim()):[];
+    if(p&&names.join('|')!==a.ex.map(e=>e.name).join('|')){
+      const left={};a.ex.forEach(e=>{left[e.name]=e});
+      const nex=p.ex.filter(e=>e.name&&e.name.trim()).map(e=>{
+        const nm=e.name.trim(),plan={sets:e.sets,reps:e.reps,rmin:e.rmin||null},o=left[nm];
+        if(!o)return {name:nm,plan,sets:Array.from({length:e.sets},()=>({kg:'',reps:'',done:false}))};
+        delete left[nm];
+        const nd=o.sets.filter(s=>s.done).length;let keep=Math.max(0,e.sets-nd);const sets=[];
+        o.sets.forEach(s=>{if(s.done)sets.push(s);else if(keep>0){sets.push(s);keep--}});
+        while(sets.length<e.sets)sets.push({kg:'',reps:'',done:false});
+        return {name:o.name,plan,sets}});
+      Object.values(left).forEach(o=>{const d=o.sets.filter(s=>s.done);if(d.length)nex.push({...o,sets:d})});
+      a.ex=nex;if(p.name)a.name=p.name;a.rest=null;
+    }
+    a.synced=1;ch=true;
+  }
+  if(ch)save();
+}
+progSync();
 
-/* Friday plan update, applied once */
-(function(){if(!S.train||S.train.fri==='2026-12-11')return;
-  const old=(S.train.prog[5]&&S.train.prog[5].ex)||[];
-  const E=(name,sets,reps)=>{const o=old.find(x=>x.name===name);return {id:o?o.id:uid(),name,sets,reps}};
-  S.train.prog[5]={name:(S.train.prog[5]&&S.train.prog[5].name)||'Ноги + спина + руки',ex:[
-    E('Жим ногами',3,10),E('Спина · вертикальная тяга, узкий хват',3,8),E('Спина · горизонтальная тяга на глубину',3,10),
-    E('Плечи · передняя дельта',3,15),E('Бицепс · EZ-гриф',3,8),E('Сгибания кистей',3,15),E('Разгибания кистей',3,15)]};
-  if(!S.train.days.includes(5))S.train.days.push(5);
-  S.train.fri='2026-12-11';save();
-})();
 
 /* program editor */
 function toggleDay(d){const t=T(),i=t.days.indexOf(d);if(i>=0)t.days.splice(i,1);else{t.days.push(d);if(!t.prog[d])t.prog[d]={name:'',ex:[]}}save();render()}
@@ -1142,7 +1155,7 @@ function exportData(){
 function importData(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.meals||!d.weights)throw 0;
-    localStorage.setItem(KEY,JSON.stringify(d));S=load();save();render();toast('Backup restored')}catch(e){toast('Not a valid backup')}inp.value=''};
+    localStorage.setItem(KEY,JSON.stringify(d));try{sessionStorage.setItem('prime-msg','Backup restored')}catch(x){}location.reload()}catch(e){toast('Not a valid backup')}inp.value=''};
   r.readAsText(f);
 }
 function resetAll(){if(confirm('Delete all meals, weights, workouts and settings?')){localStorage.removeItem(KEY);S=load();render();toast('All data deleted')}}
@@ -1172,6 +1185,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(dayCheck,60000);
 
 setInterval(restTick,250);
+try{const m=sessionStorage.getItem('prime-msg');if(m){sessionStorage.removeItem('prime-msg');setTimeout(()=>toast(m),300)}}catch(x){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')restTick()});
 setInterval(()=>{const el=document.getElementById('sTimer');if(el&&S.active)el.textContent=dur(Date.now()-S.active.start,1)},1000);
 
