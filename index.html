@@ -30,13 +30,13 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--txt)}
 input::placeholder{color:#6E727A}
 .tn{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .app{max-width:480px;margin:0 auto;padding:0 20px calc(env(safe-area-inset-bottom) + 130px)}
-header{padding:calc(env(safe-area-inset-top) + 16px) 0 4px}
+header{padding:calc(env(safe-area-inset-top) + 8px) 0 4px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .hrow{display:flex;justify-content:space-between;align-items:center}
 .logo{display:flex;color:var(--txt)}
 .avatar{width:46px;height:46px;border-radius:16px;background:var(--card2) center/cover;color:var(--txt);display:grid;place-items:center;font-weight:800;font-size:17px;cursor:pointer;flex:none}
 .avatar.lg{width:64px;height:64px;border-radius:22px;background-color:var(--txt);color:#121316;font-size:24px}
 .eyebrow{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.01em}
-header .eyebrow{margin-top:20px}
+header .eyebrow{margin-top:0}
 h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
 h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
 h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
@@ -374,7 +374,7 @@ nav .plus svg{width:26px;height:26px}
 </head>
 <body>
 <div class="app">
-  <header><div class="hrow"><span class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20 10.5 4H16a4.5 4.5 0 0 1 0 9H11.5"/></svg></span><div class="avatar" id="avatar" onclick="go('settings')"></div></div><div class="eyebrow" id="eyebrow"></div><h1 id="title">Today</h1></header>
+  <header><div><div class="eyebrow" id="eyebrow"></div><h1 id="title">Today</h1></div><div class="avatar" id="avatar" onclick="go('settings')"></div></header>
   <div class="days" id="days"></div>
   <main id="main"></main>
 </div>
@@ -1108,16 +1108,23 @@ function addFood(){
   (S.meals[sel]=S.meals[sel]||[]).push({id:uid(),meal:foodMeal,...x,t:Date.now()});
   save();closeSheet();render();toast(`+${fmt(x.kcal)} kcal`);
 }
-function sheetPicker(){sheetAdd()}
+function sheetPicker(){
+  const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;addMode='picker';
+  openSheet(`${addHead('My foods',`<button class="ib" aria-label="Back" onclick="selF=null;sheetAdd()">${ic('back',18,2)}</button>`)}
+    ${mealGrid()}
+    ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" oninput="pickQ=this.value;pickList()"></label>`:''}
+    <div id="pL" style="margin-top:6px"></div>
+    ${addBar()}`);
+  pickList();
+}
 function pickList(){
   const el=$('#pL');if(!el)return;
   if(!S.foods.length){el.innerHTML=`<div class="empty small">No saved foods yet.<br>Add them in Settings › My foods.</div>`;return}
   const q=nk(pickQ),fs=foodsSorted().filter(f=>nk(f.name).includes(q));
   el.innerHTML=fs.length?fs.map(f=>{const ini=esc((f.name.trim()[0]||'?').toUpperCase()),sub=`per 100 g · ${fmt(f.k)} kcal · P ${r1(f.p)}`;
-    if(f.id!==selF)return `<button class="frow" onclick="pickFood('${f.id}')"><span class="fav">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span><span class="fplus">${ic('plus',18,2)}</span></button>`;
+    if(f.id!==selF)return `<button class="frow" onclick="pickFood('${f.id}')"><span class="fav">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span></button>`;
     return `<div class="fopen"><button class="frow" style="border:0;padding:0" onclick="pickFood('${f.id}')"><span class="fav on">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span><span class="chip w">Selected</span></button>
       <div class="gro"><label><span class="lbl">Grams</span><input id="gV" class="tn" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Grams" oninput="gCalc2()"></label><div class="gout"><b class="tn"><span id="gK">0</span> <span class="lbl">kcal</span></b><span class="lbl" id="gM">P 0 · F 0 · C 0</span></div></div>
-      <div class="qrow">${[100,150,200,250].map(v=>`<button class="qc" data-g="${v}" onclick="$('#gV').value=${v};gCalc2()">${v} g</button>`).join('')}</div>
       <button class="btn" onclick="addGrams()">${ic('basket',18,1.9)}Add to basket</button></div>`}).join(''):`<div class="empty small">Nothing found</div>`;
 }
 function sheetGrams(id){
@@ -1144,7 +1151,7 @@ function addGrams(){
   if(!x)return;if(!(g>0)||g>5000)return toast('Enter grams');
   if(!bask||!bask.items.length)bask={meal:foodMeal,date:sel,items:[]};
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
-  selF=null;pickQ='';sheetAdd();toast(`${x.name} added to basket`);
+  selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket`);
 }
 function sheetBasket(){
   const b=bask;if(!b||!b.items.length)return sheetAdd();
@@ -1297,7 +1304,7 @@ const shortDate=k=>{const d=parse(k);return `${DAB[d.getDay()]}, ${MONF[d.getMon
 const baseName=n=>String(n).split(' · ')[0];
 const gramPart=n=>{const p=String(n).split(' · ');return p.length>1?p.slice(1).join(' · '):''};
 const kgF=v=>{const n=Math.round(num(v)*100)/100;return String(n)};
-let sxOpen=null,histOpen=null,histF='all',nfQ='',selF=null;
+let addMode='manual',sxOpen=null,histOpen=null,histF='all',nfQ='',selF=null;
 
 function dial(pct){
   const R=104,SW=14,CX=130,CY=124,P=Math.max(0,Math.min(pct,1)),st=135,en=405,cur=st+270*P;
@@ -1371,20 +1378,22 @@ function foodVals(n,p,f,c,k){
 function saveNewFood(){const o=foodVals($('#nfN').value,$('#nfP').value,$('#nfF').value,$('#nfC').value,$('#nfK').value);if(!o)return;
   S.foods.push({id:uid(),...o});save();render();toast('Food saved')}
 
+function addBar(){
+  if(!(bask&&bask.items.length))return '';
+  const t=bask.items.reduce((a,x)=>a+x.kcal,0);
+  return `<div class="bbar"><button class="bt" onclick="sheetBasket()">${ic('basket',22,1.8)}<span><b>${mealName(bask.meal)} basket · ${bask.items.length} item${bask.items.length>1?'s':''}</b><small>${esc(bask.items.map(x=>x.base?x.base+' '+x.g+' g':x.name).join(' · '))} · ${fmt(t)} kcal</small></span></button><button class="bs" onclick="saveBasket()">Save all</button></div>`}
+function addHead(title,btn){const inB=bask&&bask.items.length;return `<div class="ch"><div><div class="lbl">Add food to · ${shortDate(inB?bask.date:sel)}</div><h2>${title}</h2></div><div style="display:flex;gap:8px">${btn}<button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div></div>`}
+function mealGrid(){const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;return `<div class="mgrid">${MEALS.map(([k,l])=>`<button class="${k===m?'on':''}" ${inB&&k!==m?'disabled':''} onclick="setMealA('${k}')">${ic(MI[k],18)}${l}</button>`).join('')}</div>`}
 function sheetAdd(){
-  const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;
-  let bar='';
-  if(inB){const t=bask.items.reduce((a,x)=>a+x.kcal,0);
-    bar=`<div class="bbar"><button class="bt" onclick="sheetBasket()">${ic('basket',22,1.8)}<span><b>${mealName(m)} basket · ${bask.items.length} item${bask.items.length>1?'s':''}</b><small>${esc(bask.items.map(x=>x.base?x.base+' '+x.g+' g':x.name).join(' · '))} · ${fmt(t)} kcal</small></span></button><button class="bs" onclick="saveBasket()">Save all</button></div>`}
-  openSheet(`<div class="ch"><div><div class="lbl">Add food to · ${shortDate(inB?bask.date:sel)}</div><h2>${mealName(m)}</h2></div><button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div>
-    <div class="mgrid">${MEALS.map(([k,l])=>`<button class="${k===m?'on':''}" ${inB&&k!==m?'disabled':''} onclick="setMealA('${k}')">${ic(MI[k],18)}${l}</button>`).join('')}</div>
-    ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" oninput="pickQ=this.value;pickList()"></label>`:''}
-    <div id="pL" style="margin-top:6px"></div>
-    <button class="frow manual" onclick="sheetManual()"><span class="fav">${ic('edit',18,1.8)}</span><span class="mt"><b style="color:var(--txt)">Enter manually</b><span class="lbl">Name, calories and macros</span></span><span style="display:flex">${ic('chev',18,2)}</span></button>
-    ${bar}`);
-  pickList();
+  const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;addMode='manual';
+  openSheet(`${addHead(mealName(m),`<button class="ib" aria-label="My foods" onclick="sheetPicker()">${ic('search',18,2)}</button>`)}
+    ${mealGrid()}
+    ${manualForm()}
+    <button class="btn" onclick="${inB?'addManualToBasket()':'addFood()'}">${inB?'+ Add to '+mealName(m).toLowerCase():'Add to diary'}</button>
+    ${inB?'<div class="hint" style="text-align:center">Nothing is saved until you tap Save all</div>':''}
+    ${addBar()}`);
 }
-function setMealA(k){if(bask&&bask.items.length)return;foodMeal=k;sheetAdd()}
+function setMealA(k){if(bask&&bask.items.length)return;foodMeal=k;addMode==='picker'?sheetPicker():sheetAdd()}
 function pickFood(id){selF=selF===id?null:id;gFood=S.foods.find(x=>x.id===id)||null;pickList();
   if(selF)setTimeout(()=>{const i=$('#gV');if(i){i.focus({preventScroll:true});i.closest('.fopen').scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
 function gCalc2(){const x=gFood,g=num(($('#gV')||{}).value);if(!x)return;
