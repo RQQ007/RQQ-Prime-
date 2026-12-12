@@ -141,9 +141,21 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .memp h3{flex:1}
 .sheet-bg{position:fixed;inset:0;background:rgba(8,8,10,.66);opacity:0;visibility:hidden;transition:.25s;z-index:40}
 .sheet-bg.open{opacity:1;visibility:visible}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:92dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#1E1F23;border-radius:34px 34px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:41;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:#1E1F23;border-radius:34px 34px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:41;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);will-change:transform}
 .sheet.open{transform:none}
-.grab{width:40px;height:5px;border-radius:9px;background:#4A4C52;margin:0 auto 16px}
+.sheet.drag{transition:none}
+.grab-z{flex:none;padding:12px 0 16px;touch-action:none;cursor:grab}
+.shb{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(env(safe-area-inset-bottom) + 24px)}
+.sheet.hasf .shb{padding-bottom:16px}
+.shf{flex:none}
+.shf .bbar{position:static;margin:0;border-radius:26px 26px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.bfoot{padding:12px 20px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -1px 0 var(--line)}
+.bfoot .slide{margin:0}
+body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.mgrid.need{animation:mshake .4s}
+.mgrid.need button:not(.on){box-shadow:inset 0 0 0 1.5px var(--txt);color:var(--txt)}
+@keyframes mshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.grab{width:40px;height:5px;border-radius:9px;background:#4A4C52;margin:0 auto}
 .sheet h2{margin-top:2px}
 .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 .mgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:18px;background:var(--card);color:var(--mut);font-size:12px;font-weight:700}
@@ -1042,8 +1054,43 @@ function saveProgram(){const p=T().prog[progDay];document.activeElement&&documen
   p.ex=p.ex.filter(e=>e.name&&e.name.trim());save();toast('Program saved');go('settings')}
 
 /* ---------- sheets ---------- */
-function openSheet(html){$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('open');$('#sheetBg').classList.add('open');bindSlide(document.getElementById('bslide'),saveBasket)}
-function closeSheet(){$('#sheet').classList.remove('open');$('#sheetBg').classList.remove('open');document.activeElement?.blur()}
+let lockY=0;
+function lockBody(on){const b=document.body,is=b.classList.contains('sclock');
+  if(on&&!is){lockY=window.scrollY;b.style.top=-lockY+'px';b.classList.add('sclock')}
+  else if(!on&&is){b.classList.remove('sclock');b.style.top='';window.scrollTo(0,lockY)}}
+function openSheet(html){
+  const sh=$('#sheet');sh.classList.remove('drag');sh.style.transform='';
+  sh.innerHTML='<div class="grab-z" aria-hidden="true"><div class="grab"></div></div><div class="shb" id="shb">'+html+'</div>';
+  const f=sh.querySelector('.shb .sh-foot');
+  if(f){const w=document.createElement('div');w.className='shf';w.appendChild(f);sh.appendChild(w)}
+  sh.classList.toggle('hasf',!!f);
+  lockBody(true);sh.classList.add('open');$('#sheetBg').classList.add('open');
+  bindSlide(document.getElementById('bslide'),saveBasket)}
+function closeSheet(){const sh=$('#sheet');sh.classList.remove('drag');sh.style.transform='';sh.classList.remove('open');$('#sheetBg').classList.remove('open');document.activeElement?.blur();lockBody(false)}
+/* swipe the sheet down to close it */
+(function(){
+  const sh=$('#sheet');let y0=0,x0=0,dy=0,on=false,can=false,inB=false,smp=[];
+  const body=()=>document.getElementById('shb');
+  const begin=(x,y,target)=>{const b=body();inB=!!(b&&b.contains(target));y0=y;x0=x;dy=0;on=false;smp=[[Date.now(),y]];
+    can=sh.classList.contains('open')&&!target.closest('.slide')&&(!inB||b.scrollTop<=0)};
+  const move=(x,y,target)=>{if(!can)return false;const d=y-y0,dx=x-x0;
+    if(!on){if(d<0||(Math.abs(dx)>8&&Math.abs(dx)>d)){can=false;return false}
+      if(inB&&body().scrollTop>0){can=false;return false}
+      if(d>8){on=true;sh.classList.add('drag');const a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur()}}
+    const now=Date.now();smp.push([now,y]);while(smp.length>2&&now-smp[0][0]>100)smp.shift();
+    if(on){dy=Math.max(0,d-8);sh.style.transform=`translateY(${dy}px)`}
+    return true};
+  const end=()=>{if(!on){can=false;return}on=false;can=false;sh.classList.remove('drag');
+    const f=smp[0],l=smp[smp.length-1],v=(l[1]-f[1])/Math.max(1,l[0]-f[0]);
+    if(dy>Math.min(130,sh.offsetHeight*.25)||(v>.4&&dy>30))closeSheet();else sh.style.transform=''};
+  sh.addEventListener('touchstart',e=>{if(e.touches.length>1){can=false;return}begin(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(e.touches.length>1)return;if(move(e.touches[0].clientX,e.touches[0].clientY,e.target)&&e.cancelable)e.preventDefault()},{passive:false});
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+  sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||!e.target.closest('.grab-z'))return;begin(e.clientX,e.clientY,e.target);
+    const mm=ev=>move(ev.clientX,ev.clientY,ev.target),mu=()=>{removeEventListener('pointermove',mm);removeEventListener('pointerup',mu);end()};
+    addEventListener('pointermove',mm);addEventListener('pointerup',mu)});
+  $('#sheetBg').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+})();
 function plus(){tab==='weight'?openWeight():openFood()}
 
 /* ---------- my foods ---------- */
@@ -1054,7 +1101,11 @@ const SEARCH='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke
 const LOCK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f9a30" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const MAC=(p,f,c)=>`<span class="mac"><span><i style="background:var(--p)"></i>P ${r1(p)}</span><span><i style="background:var(--f)"></i>F ${r1(f)}</span><span><i style="background:var(--c)"></i>C ${r1(c)}</span></span>`;
 const kc=k=>`<b style="font-size:16px;font-weight:900;white-space:nowrap">${fmt(k)}<span style="font-size:12px;color:var(--mut);margin-left:3px">kcal</span></b>`;
-function mealName(k){const m=MEALS.find(x=>x[0]===k);return m?m[1]:k}
+function mealName(k){const m=MEALS.find(x=>x[0]===k);return m?m[1]:(k||'')}
+function needMeal(){if((bask&&bask.items.length)||foodMeal)return true;
+  toast('Choose a meal first');const g=document.querySelector('.mgrid');
+  if(g){g.classList.remove('need');void g.offsetWidth;g.classList.add('need');const b=document.getElementById('shb');if(b)b.scrollTo({top:0,behavior:'smooth'})}
+  return false}
 function setSeg(){return `<div class="seg" style="margin:0 0 14px">${[['general','General'],['nutrition','My foods']].map(([k,l])=>`<button class="${setTab===k?'on':''}" onclick="setTab='${k}';render()">${l}</button>`).join('')}</div>`}
 function foodsSorted(){return [...S.foods].sort((a,b)=>a.name.localeCompare(b.name))}
 function vNutrition(){
@@ -1092,7 +1143,7 @@ function delMyFood(id){if(!confirm('Delete this food?'))return;S.foods=S.foods.f
 
 /* add food: manual, my foods, meal in progress */
 function openFood(meal){
-  if(!(bask&&bask.items.length)){const hr=new Date().getHours();foodMeal=meal||(hr<11?'breakfast':hr<16?'lunch':hr<21?'dinner':'snack')}
+  if(!(bask&&bask.items.length))foodMeal=meal||null;
   selF=null;pickQ='';sheetAdd();
 }
 function sheetHead(){return `<div class="ch"><div><h2>Add food</h2><div class="eyebrow" style="margin-top:4px">${dateLabel(bask&&bask.items.length?bask.date:sel)}</div></div><button class="ib" aria-label="My foods" onclick="sheetPicker()">${SEARCH}</button></div>`}
@@ -1145,8 +1196,8 @@ function sheetGrams(id){
     <div class="qrow">${[100,150,200,250].map(v=>`<button class="qc" data-g="${v}" onclick="$('#gV').value=${v};gCalc()">${v}</button>`).join('')}</div>
     <div class="card gres"><div class="eyebrow" id="gT">For 0 g</div><div class="gk"><span id="gK">0</span><small>kcal</small></div>
       <div class="grid3 gm"><div><span class="lbl" style="color:var(--blue)">Protein</span><b id="gP">0 g</b></div><div><span class="lbl" style="color:var(--violet)">Fat</span><b id="gF">0 g</b></div><div><span class="lbl" style="color:var(--orange)">Carbs</span><b id="gC">0 g</b></div></div></div>
-    <button class="btn glow" onclick="addGrams()">Add ${esc(gFood.name.toLowerCase())}</button>
-    <div class="hint" style="text-align:center">Goes into your ${mealName(m).toLowerCase()} — you can add more before saving</div>`);
+    <button class="btn glow" onclick="addGrams()">Add ${esc(gFood.name.toLowerCase())}</button>${m?'':mealGrid()}
+    <div class="hint" style="text-align:center">Goes into your ${m?mealName(m).toLowerCase():'meal'} — you can add more before saving</div>`);
   setTimeout(()=>{const i=$('#gV');if(i)i.focus()},320);
 }
 function gCalc(){
@@ -1158,6 +1209,7 @@ function gCalc(){
 function addGrams(){
   const g=num($('#gV').value),x=gFood;
   if(!x)return;if(!(g>0)||g>5000)return toast('Enter grams');
+  if(!needMeal())return;
   if(!bask||!bask.items.length)bask={meal:foodMeal,date:sel,items:[]};
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
   selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket`);
@@ -1169,8 +1221,8 @@ function sheetBasket(){
     <div class="ch"><div><div class="lbl">Basket · ${shortDate(b.date)}</div><h2>${mealName(b.meal)}</h2></div><span class="mdot" style="background:${MCOL[b.meal]}">${ic(MI[b.meal],20)}</span></div>
     <div class="card" style="margin-top:14px;padding:6px 16px">${it.map((x,i)=>`<div class="bitem"><span class="mt"><b style="white-space:normal">${esc(x.base||x.name)}${x.g?` <span class="lbl">· ${x.g} g</span>`:''}</b><span style="display:block;margin-top:3px">${MAC(x.p,x.f,x.c)}</span></span><b class="tn" style="font-size:16px">${fmt(x.kcal)}</b><button class="x" aria-label="Remove item" onclick="bRm(${i})">${ic('x',16,2)}</button></div>`).join('')}</div>
     <div class="dtot"><span class="lbl" style="color:var(--txt)">Total</span><span style="text-align:right"><b class="tn" style="font-size:22px">${fmt(t.k)}</b><span class="lbl"> kcal</span><span style="display:block;margin-top:3px">${MAC(t.p,t.f,t.c)}</span></span></div>
-    ${mealSlide()}
-    <button class="btn ghost" style="margin-top:12px" onclick="discardBasket()">Discard</button>`);
+    <button class="btn ghost" onclick="discardBasket()">Discard</button>
+    <div class="bfoot sh-foot">${mealSlide()}</div>`);
 }
 function bRm(i){bask.items.splice(i,1);if(bask.items.length)sheetBasket();else{foodMeal=bask.meal;bask=null;sheetAdd()}}
 function sheetManual(){
@@ -1180,14 +1232,14 @@ function sheetManual(){
     <button class="btn" onclick="addManualToBasket()">${ic('basket',18,1.9)}Add to basket</button>
     ${inB?'<div class="hint" style="text-align:center">Nothing is saved until you slide to add</div>':''}`);
 }
-function addManualToBasket(){const x=readManual();if(!x)return;
+function addManualToBasket(){const x=readManual();if(!x)return;if(!needMeal())return;
   if(!bask||!bask.items.length)bask={meal:foodMeal,date:sel,items:[]};
   bask.items.push(x);sheetAdd();toast(`${x.name} added to basket`)}
 function saveBasket(){
   const b=bask;if(!b||!b.items.length)return;
   const d=b.date,t0=Date.now();S.meals[d]=S.meals[d]||[];
   b.items.forEach((x,i)=>S.meals[d].push({id:uid(),meal:b.meal,name:x.name,kcal:x.kcal,p:x.p,c:x.c,f:x.f,t:t0+i}));
-  const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;save();closeSheet();render();toast(`+${fmt(k)} kcal`);
+  const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;foodMeal=null;save();closeSheet();go('today');toast(`+${fmt(k)} kcal`);
 }
 function discardBasket(){if(!confirm('Discard this meal?'))return;bask=null;closeSheet()}
 function delFood(id){S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render()}
@@ -1395,21 +1447,24 @@ function mealSlide(){return `<div class="slide" id="bslide"><div class="sl-fill"
 function addBar(){
   if(!(bask&&bask.items.length))return '';
   const t=baskTot(),n=bask.items.length;
-  return `<div class="bbar"><button class="bt" onclick="sheetBasket()">${ic('basket',22,1.8)}<span><b>${mealName(bask.meal)} · ${n} item${n>1?'s':''}</b><small>Tap to review</small></span><span class="bk"><b class="tn">${fmt(t.k)}</b><small>kcal</small></span></button>
+  return `<div class="bbar sh-foot"><button class="bt" onclick="sheetBasket()">${ic('basket',22,1.8)}<span><b>${mealName(bask.meal)} · ${n} item${n>1?'s':''}</b><small>Tap to review</small></span><span class="bk"><b class="tn">${fmt(t.k)}</b><small>kcal</small></span></button>
     <div class="bmac"><span>P<b class="tn">${r1(t.p)}</b></span><span>F<b class="tn">${r1(t.f)}</b></span><span>C<b class="tn">${r1(t.c)}</b></span></div>
     ${mealSlide()}</div>`}
-function addHead(title,btn){const inB=bask&&bask.items.length;return `<div class="ch"><div><div class="lbl">Add food to · ${shortDate(inB?bask.date:sel)}</div><h2>${title}</h2></div><div style="display:flex;gap:8px">${btn}<button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div></div>`}
-function mealGrid(){const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;return `<div class="mgrid">${MEALS.map(([k,l])=>`<button class="${k===m?'on':''}" ${inB&&k!==m?'disabled':''} onclick="setMealA('${k}')">${ic(MI[k],18)}${l}</button>`).join('')}</div>`}
+function addHead(title,btn){const inB=bask&&bask.items.length;return `<div class="ch"><div><div class="lbl">Add food to · ${shortDate(inB?bask.date:sel)}</div><h2 id="shT">${title}</h2></div><div style="display:flex;gap:8px">${btn}</div></div>`}
+function mealGrid(){const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;return `<div class="mgrid">${MEALS.map(([k,l])=>`<button data-m="${k}" class="${k===m?'on':''}" ${inB&&k!==m?'disabled':''} onclick="setMealA('${k}')">${ic(MI[k],18)}${l}</button>`).join('')}</div>`}
 function sheetAdd(){
   const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;addMode='manual';
-  openSheet(`${addHead(mealName(m),`<button class="ib" aria-label="My foods" onclick="sheetPicker()">${ic('search',18,2)}</button>`)}
+  openSheet(`${addHead(m?mealName(m):'Add food',`<button class="ib" aria-label="My foods" onclick="sheetPicker()">${ic('search',18,2)}</button>`)}
     ${mealGrid()}
     ${manualForm()}
     <button class="btn" onclick="addManualToBasket()">${ic('basket',18,1.9)}Add to basket</button>
     ${inB?'<div class="hint" style="text-align:center">Nothing is saved until you slide to add</div>':''}
     ${addBar()}`);
 }
-function setMealA(k){if(bask&&bask.items.length)return;foodMeal=k;addMode==='picker'?sheetPicker():sheetAdd()}
+function setMealA(k){if(bask&&bask.items.length)return;foodMeal=k;
+  document.querySelectorAll('.mgrid button').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
+  const g=document.querySelector('.mgrid');if(g)g.classList.remove('need');
+  if(addMode==='manual'){const h=document.getElementById('shT');if(h)h.textContent=mealName(k)}}
 function pickFood(id){selF=selF===id?null:id;gFood=S.foods.find(x=>x.id===id)||null;pickList();
   if(selF)setTimeout(()=>{const i=$('#gV');if(i){i.focus({preventScroll:true});i.closest('.fopen').scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
 function gCalc2(){const x=gFood,g=num(($('#gV')||{}).value);if(!x)return;
@@ -1421,7 +1476,7 @@ render();
 /* keep the sheet above the iPhone keyboard */
 if(window.visualViewport){
   const fit=()=>{const vv=visualViewport,lh=document.documentElement.clientHeight;
-    $('#sheet').style.bottom=Math.max(0,lh-vv.height-vv.offsetTop)+'px'};
+    const s=$('#sheet');s.style.bottom=Math.max(0,lh-vv.height-vv.offsetTop)+'px';s.style.maxHeight=Math.round(vv.height*.92)+'px'};
   visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
 }
 
