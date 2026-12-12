@@ -92,7 +92,7 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .tile .ts{display:block;font-size:12px;color:var(--mut);margin-top:4px}
 .tdot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#121316;flex:none}
 .mdot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#121316;flex:none}
-.mdot.empty{background:transparent;box-shadow:inset 0 0 0 1.5px #55585F;color:var(--f)}
+.mdot.mo{background:transparent;box-shadow:inset 0 0 0 1.5px #55585F;color:var(--f)}
 .mdot.s{width:36px;height:36px}
 .dialc{padding:22px 18px 20px}
 .dialw{position:relative;width:260px;height:232px;margin:0 auto}
@@ -479,7 +479,7 @@ function vToday(){
   const logged=meals.filter(m=>m.it.length).length;
   const rows=meals.map(m=>m.it.length
     ?`<button class="mrow" onclick="go('diary')"><span class="mdot" style="background:${MCOL[m.k]}">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">${esc(m.it.map(x=>baseName(x.name)).join(' · '))}</span></span><b class="tn">${fmt(m.kc)}</b></button>`
-    :`<button class="mrow" onclick="openFood('${m.k}')"><span class="mdot empty">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">Not logged yet</span></span><span class="chip sm">${ic('plus',14,2.2)}Add</span></button>`).join('');
+    :`<button class="mrow" onclick="openFood('${m.k}')"><span class="mdot mo">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">Not logged yet</span></span><span class="chip sm">${ic('plus',14,2.2)}Add</span></button>`).join('');
   return `<div class="card dialc"><div class="dialw">${dial(pct)}
     <div class="dial-c">${ic('flame',22,1.8)}<div class="dial-n tn">${fmt(t.kcal)}</div><div class="lbl" style="margin-top:6px">kcal eaten</div></div>
     <div class="dial-chip"><span class="chip w${left<0?' over':''}">${fmt(Math.abs(left))} ${left<0?'over':'left'}</span></div></div>
@@ -498,7 +498,7 @@ function vDiary(){
   let h=`<div class="sum4"><div style="background:var(--p)"><b class="tn">${fmt(t.kcal)}</b><small>kcal</small></div><div style="background:#DADDE1"><b class="tn">${fmt(t.p)}</b><small>protein g</small></div><div style="background:var(--f)"><b class="tn">${fmt(t.f)}</b><small>fat g</small></div><div style="background:var(--c)"><b class="tn">${fmt(t.c)}</b><small>carbs g</small></div></div>`;
   for(const[k,l] of MEALS){
     const items=list.filter(x=>x.meal===k),kc=items.reduce((a,x)=>a+x.kcal,0),mt=items.reduce((a,x)=>({p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{p:0,f:0,c:0});
-    if(!items.length){h+=`<div class="card memp"><span class="mdot empty" style="width:40px;height:40px">${ic(MI[k],19)}</span><h3>${l}</h3><button class="chip w" style="padding:10px 14px" onclick="openFood('${k}')">${ic('plus',14,2.4)}Add ${l.toLowerCase()}</button></div>`;continue}
+    if(!items.length){h+=`<div class="card memp"><span class="mdot mo" style="width:40px;height:40px">${ic(MI[k],19)}</span><h3>${l}</h3><button class="chip w" style="padding:10px 14px" onclick="openFood('${k}')">${ic('plus',14,2.4)}Add ${l.toLowerCase()}</button></div>`;continue}
     h+=`<div class="card mcard"><div class="mcard-h"><span class="mdot" style="background:${MCOL[k]}">${ic(MI[k],19)}</span><h3>${l}</h3><b class="tn">${fmt(kc)} <span class="lbl">kcal</span></b></div>
     <div style="margin-top:6px">${items.map(it=>{const g=gramPart(it.name);return `<div class="drow"><span class="mt"><b style="white-space:normal">${esc(baseName(it.name))}${g?` <span>· ${esc(g)}</span>`:''}</b><span style="display:block;margin-top:3px">${MAC(it.p,it.f,it.c)}</span></span>
       <b class="tn">${fmt(it.kcal)}</b><button class="x" onclick="delFood('${it.id}')" aria-label="Delete ${esc(baseName(it.name))}">${ic('x',16,2)}</button></div>`}).join('')}</div>
