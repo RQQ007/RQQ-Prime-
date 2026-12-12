@@ -119,6 +119,12 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .mt b{display:block;font-size:15px;font-weight:700}
 .mt .lbl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow>b{font-size:17px;font-weight:800}
+.dsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:16px 10px 14px;margin-bottom:4px}
+.ds{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.ds .mdot{margin-bottom:10px}
+.ds b{font-size:20px;font-weight:800;line-height:1.1}
+.ds small{font-size:12px;font-weight:700;color:var(--mut);margin-top:3px}
+.ds .bar{flex:none;width:72%;height:5px;margin-top:10px}
 .sum4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:4px}
 .sum4 div{border-radius:20px;padding:12px 6px;text-align:center;color:#121316}
 .sum4 b{display:block;font-size:18px;font-weight:800}
@@ -518,7 +524,8 @@ function macro(n,v,goal,col){
 
 function vDiary(){
   const list=S.meals[sel]||[],t=totals(sel);
-  let h=`<div class="sum4"><div style="background:var(--p)"><b class="tn">${fmt(t.kcal)}</b><small>kcal</small></div><div style="background:#DADDE1"><b class="tn">${fmt(t.p)}</b><small>protein g</small></div><div style="background:var(--f)"><b class="tn">${fmt(t.f)}</b><small>fat g</small></div><div style="background:var(--c)"><b class="tn">${fmt(t.c)}</b><small>carbs g</small></div></div>`;
+  const g=S.settings;
+  let h=`<div class="card dsum">${[['flame','Calories',t.kcal,g.kcal,'var(--txt)'],['egg','Protein',t.p,g.p,'var(--p)'],['drop','Fat',t.f,g.f,'var(--f)'],['wheat','Carbs',t.c,g.c,'var(--c)']].map(([i,l,v,goal,c])=>`<div class="ds"><span class="mdot s" style="background:${c}">${ic(i,17,1.9)}</span><b class="tn">${fmt(v)}</b><small>${l}</small><div class="bar"><i style="width:${num(goal)?Math.min(v/goal*100,100):0}%;background:${c}"></i></div></div>`).join('')}</div>`;
   for(const[k,l] of MEALS){
     const items=list.filter(x=>x.meal===k),kc=items.reduce((a,x)=>a+x.kcal,0),mt=items.reduce((a,x)=>({p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{p:0,f:0,c:0});
     if(!items.length){h+=`<div class="card memp"><span class="mdot mo" style="width:40px;height:40px">${ic(MI[k],19)}</span><h3>${l}</h3><button class="chip w" style="padding:10px 14px" onclick="openFood('${k}')">${ic('plus',14,2.4)}Add ${l.toLowerCase()}</button></div>`;continue}
