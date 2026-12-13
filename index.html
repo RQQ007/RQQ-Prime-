@@ -151,8 +151,11 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .memp h3{flex:1}
 .sheet-bg{position:fixed;inset:0;background:rgba(8,8,10,.66);opacity:0;visibility:hidden;transition:.25s;z-index:40}
 .sheet-bg.open{opacity:1;visibility:visible}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:#1E1F23;border-radius:34px 34px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:41;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);will-change:transform}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;height:92dvh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:#1E1F23;border-radius:34px 34px 0 0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:41;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);will-change:transform}
 .sheet.open{transform:none}
+.shb.fade{animation:shfade .2s ease both}
+@keyframes shfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.shb.fade{animation:none}}
 .sheet.kb{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 160px 0 0 #1E1F23}
 .sheet.kb .shb{padding-bottom:20px}
 .sheet.drag{transition:none}
@@ -1082,12 +1085,15 @@ let lockY=0;
 function lockBody(on){const b=document.body,is=b.classList.contains('sclock');
   if(on&&!is){lockY=window.scrollY;b.style.top=-lockY+'px';b.classList.add('sclock')}
   else if(!on&&is){b.classList.remove('sclock');b.style.top='';window.scrollTo(0,lockY)}}
+let shPrev=null,shKeep=0;
 function openSheet(html){
-  const sh=$('#sheet');sh.classList.remove('drag');sh.style.transform='';
+  const sh=$('#sheet'),was=sh.classList.contains('open'),old=$('#shb'),keepTop=was&&old&&shPrev===addMode?old.scrollTop:0;
+  shPrev=addMode;shKeep=keepTop;sh.classList.remove('drag');sh.style.transform='';
   sh.innerHTML='<div class="grab-z" aria-hidden="true"><div class="grab"></div></div><div class="shb" id="shb">'+html+'</div>';
   const f=sh.querySelector('.shb .sh-foot');
   if(f){const w=document.createElement('div');w.className='shf';w.appendChild(f);sh.appendChild(w)}
   sh.classList.toggle('hasf',!!f);
+  const nb=$('#shb');if(keepTop)nb.scrollTop=keepTop;else nb.classList.add('fade');
   lockBody(true);sh.classList.add('open');$('#sheetBg').classList.add('open');
   bindSlide(document.getElementById('bslide'),saveBasket)}
 function closeSheet(){const sh=$('#sheet');sh.classList.remove('drag');sh.style.transform='';sh.classList.remove('open');$('#sheetBg').classList.remove('open');document.activeElement?.blur();lockBody(false)}
@@ -1198,7 +1204,7 @@ function sheetPicker(){
     ${mealGrid()}
     ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" oninput="pickQ=this.value;pickList()"></label>`:''}
     <div id="pL" style="margin-top:6px"></div>`);
-  pickList();
+  pickList();if(shKeep)$('#shb').scrollTop=shKeep;
 }
 function pickList(){
   const el=$('#pL');if(!el)return;
@@ -1238,7 +1244,7 @@ function addGrams(){
   selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket (${bask.items.length})`);
 }
 function sheetBasket(){
-  const b=bask;if(!b||!b.items.length)return sheetAdd();
+  addMode='basket';const b=bask;if(!b||!b.items.length)return sheetAdd();
   const it=b.items,t=it.reduce((a,x)=>({k:a.k+x.kcal,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
   openSheet(`<button class="back" onclick="sheetAdd()">${ic('back',18,2)}Add more</button>
     <div class="ch"><div><div class="lbl">Basket · ${shortDate(b.date)}</div><h2>${mealName(b.meal)}</h2></div><span class="mdot" style="background:${MCOL[b.meal]}">${ic(MI[b.meal],20)}</span></div>
@@ -1507,7 +1513,7 @@ render();
 /* keep the sheet above the iPhone keyboard */
 if(window.visualViewport){
   const fit=()=>{const vv=visualViewport,lh=document.documentElement.clientHeight;
-    const s=$('#sheet'),kbh=Math.max(0,lh-vv.height-vv.offsetTop);s.style.bottom=kbh+'px';s.style.maxHeight=Math.round(vv.height*.92)+'px';
+    const s=$('#sheet'),kbh=Math.max(0,lh-vv.height-vv.offsetTop);s.style.bottom=kbh+'px';s.style.height=s.style.maxHeight=Math.round(vv.height*.92)+'px';
     const on=kbh>80,was=s.classList.contains('kb');s.classList.toggle('kb',on);
     if(on&&!was)setTimeout(keepVis,120)};
   const keepVis=()=>{const a=document.activeElement,sh=$('#sheet');if(!a||!sh.contains(a)||!/INPUT|TEXTAREA/.test(a.tagName))return;
