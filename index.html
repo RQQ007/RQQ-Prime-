@@ -96,7 +96,11 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .mdot.s{width:36px;height:36px}
 .dialc{padding:22px 18px 20px}
 .dialw{position:relative;width:260px;height:232px;margin:0 auto}
-.dialw svg{display:block}
+.dialw svg{display:block;overflow:visible}
+.dfill.an{animation:dfill 1.45s cubic-bezier(.22,.8,.2,1) both}
+@keyframes dfill{from{stroke-dasharray:0 100}to{stroke-dasharray:var(--dp) 100}}
+.dglow{animation:dbreath 5.5s ease-in-out infinite alternate;will-change:opacity}
+@keyframes dbreath{from{opacity:.55}to{opacity:1}}
 .dial-c{position:absolute;left:0;right:0;top:64px;text-align:center;color:var(--txt)}
 .dial-n{font-size:52px;font-weight:800;line-height:1;margin-top:4px;letter-spacing:-.03em}
 .dial-chip{position:absolute;left:0;right:0;bottom:6px;text-align:center}
@@ -498,8 +502,8 @@ function renderDays(){
   }
   $('#days').innerHTML=h;
 }
-function go(t){if(t==='settings'&&!['settings','program'].includes(tab))prevTab=tab;tab=t;render();scrollTo({top:0})}
-function pick(k){sel=k;render()}
+function go(t){if(t==='settings'&&!['settings','program'].includes(tab))prevTab=tab;if(t==='today'&&tab!=='today')dialT0=Date.now();tab=t;render();scrollTo({top:0})}
+function pick(k){if(tab==='today'&&k!==sel)dialT0=Date.now();sel=k;render()}
 
 function vToday(){
   const t=totals(sel),g=S.settings,left=g.kcal-t.kcal,pct=g.kcal?t.kcal/g.kcal:0;
@@ -1257,7 +1261,7 @@ function saveBasket(){
   const b=bask;if(!b||!b.items.length)return;
   const d=b.date,t0=Date.now();S.meals[d]=S.meals[d]||[];
   b.items.forEach((x,i)=>S.meals[d].push({id:uid(),meal:b.meal,name:x.name,kcal:x.kcal,p:x.p,c:x.c,f:x.f,t:t0+i}));
-  const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;foodMeal=null;save();closeSheet();go('today');toast(`+${fmt(k)} kcal`);
+  const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;foodMeal=null;save();closeSheet();dialT0=Date.now();go('today');toast(`+${fmt(k)} kcal`);
 }
 function discardBasket(){if(!confirm('Discard this meal?'))return;bask=null;closeSheet()}
 function delFood(id){S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render()}
@@ -1387,14 +1391,22 @@ const gramPart=n=>{const p=String(n).split(' · ');return p.length>1?p.slice(1).
 const kgF=v=>{const n=Math.round(num(v)*100)/100;return String(n)};
 let addMode='manual',sxOpen=null,histOpen=null,histF='all',nfQ='',selF=null;
 
+let dialT0=Date.now();
 function dial(pct){
-  const R=104,SW=14,CX=130,CY=124,P=Math.max(0,Math.min(pct,1)),st=135,en=405,cur=st+270*P;
-  const pt=a=>[CX+R*Math.cos(a*Math.PI/180),CY+R*Math.sin(a*Math.PI/180)];
-  const arc=(a0,a1)=>{const[x0,y0]=pt(a0),[x1,y1]=pt(a1);return `M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${(a1-a0)>180?1:0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`};
-  let ticks='';for(let k=0;k<28;k++){const a=(st+270*k/27)*Math.PI/180,r1=R+14,r2=k%9===0?R+19:R+16;
-    ticks+=`<line x1="${(CX+r1*Math.cos(a)).toFixed(1)}" y1="${(CY+r1*Math.sin(a)).toFixed(1)}" x2="${(CX+r2*Math.cos(a)).toFixed(1)}" y2="${(CY+r2*Math.sin(a)).toFixed(1)}" stroke="#4A4C52" stroke-width="1.5" stroke-linecap="round"/>`}
-  const [kx,ky]=pt(cur);
-  return `<svg width="260" height="232" viewBox="0 0 260 232" aria-hidden="true">${ticks}<path d="${arc(st,en)}" fill="none" stroke="#2E2F34" stroke-width="${SW}" stroke-linecap="round"/>${P>0.004?`<path d="${arc(st,cur)}" fill="none" stroke="#F2F3F5" stroke-width="${SW}" stroke-linecap="round"/>`:''}<circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="10" fill="#F2F3F5" stroke="#25262B" stroke-width="4"/></svg>`;
+  const R=104,SW=22,CX=130,CY=124,P=Math.max(0,Math.min(pct,1)),st=135,en=405;
+  const pt=(a,r)=>[CX+r*Math.cos(a*Math.PI/180),CY+r*Math.sin(a*Math.PI/180)];
+  const arc=(a0,a1,r=R)=>{const[x0,y0]=pt(a0,r),[x1,y1]=pt(a1,r);return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${(a1-a0)>180?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`};
+  const el=Date.now()-dialT0,an=el<1500,dly=an?` style="animation-delay:-${el}ms;--dp:${(P*100).toFixed(2)}"`:` style="--dp:${(P*100).toFixed(2)}"`,cls=an?'dfill an':'dfill';
+  const full=arc(st,en),da=`${(P*100).toFixed(2)} 100`;
+  let s=`<defs><filter id="dlb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <path d="${full}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="${SW}" stroke-linecap="round"/>
+  <path d="${arc(st,en,R-SW/2+1)}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1" stroke-linecap="round"/>
+  <path d="${arc(st,en,R+SW/2-1)}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1" stroke-linecap="round"/>`;
+  if(P>0.004)s+=`<g class="dglow"><path class="${cls}" pathLength="100" d="${full}" fill="none" stroke="#F2F3F5" stroke-width="${SW-8}" stroke-linecap="round" stroke-dasharray="${da}" opacity=".4" filter="url(#dlb)"${dly}/></g>
+  <path class="${cls}" pathLength="100" d="${full}" fill="none" stroke="#E9EBEE" stroke-width="${SW-8}" stroke-linecap="round" stroke-dasharray="${da}"${dly}/>
+  <path class="${cls}" pathLength="100" d="${arc(st,en,R-3)}" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${da}" opacity=".9"${dly}/>`;
+  s+=`<path d="${arc(st+6,en-6,R-SW/2+4)}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linecap="round"/>`;
+  return `<svg width="260" height="232" viewBox="0 0 260 232" aria-hidden="true">${s}</svg>`;
 }
 function mstrip(icon,name,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0,left=goal-v;
