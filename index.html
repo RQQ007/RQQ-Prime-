@@ -1197,8 +1197,7 @@ function sheetPicker(){
   openSheet(`${addHead('My foods',`<button class="ib" aria-label="Back" onclick="selF=null;sheetAdd()">${ic('back',18,2)}</button>`)}
     ${mealGrid()}
     ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" oninput="pickQ=this.value;pickList()"></label>`:''}
-    <div id="pL" style="margin-top:6px"></div>
-    ${addBar()}`);
+    <div id="pL" style="margin-top:6px"></div>`);
   pickList();
 }
 function pickList(){
@@ -1236,7 +1235,7 @@ function addGrams(){
   if(!needMeal())return;
   if(!bask||!bask.items.length)bask={meal:foodMeal,date:sel,items:[]};
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
-  selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket`);
+  selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket (${bask.items.length})`);
 }
 function sheetBasket(){
   const b=bask;if(!b||!b.items.length)return sheetAdd();
