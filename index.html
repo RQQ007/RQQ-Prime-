@@ -277,8 +277,7 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .sl-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:40px;font-size:15px;font-weight:700;pointer-events:none}
 .shim{background:linear-gradient(90deg,#6C7078 0%,#6C7078 40%,#F2F3F5 50%,#6C7078 60%,#6C7078 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.4s linear infinite}
 @keyframes shim{from{background-position:110% 0}to{background-position:-110% 0}}
-.sl-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:var(--txt);color:#121316;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.45);touch-action:none;cursor:grab}
-.slide.back .sl-knob,.slide.back .sl-fill{transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
+.sl-knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:var(--txt);color:#121316;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.45);touch-action:none;cursor:grab;z-index:2;will-change:transform}
 .prl{padding:8px 18px}
 .prl .row2{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
 .prl .row2:first-of-type{border-top:0}
@@ -595,17 +594,21 @@ function planAt(k){const T=parse(k).getTime(),P=PLAN.map(([d,w])=>[parse(d).getT
   for(let i=1;i<P.length;i++)if(T<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0])}
   return P.at(-1)[1]}
 const mdy=d=>`${MON[d.getMonth()]} ${d.getDate()}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}`;
+/* average of all weigh-ins in the current calendar week (Mon-Sun); resets on Monday */
+function weekAvg(){const d=new Date();d.setHours(0,0,0,0);const mon=addDays(d,-((d.getDay()+6)%7)),a=dkey(mon),b=dkey(addDays(mon,6));
+  const v=Object.keys(S.weights).filter(k=>k>=a&&k<=b).map(k=>num(S.weights[k])).filter(x=>x>0);
+  return v.length?{avg:v.reduce((p,x)=>p+x,0)/v.length,n:v.length}:null}
 function heroCur(ks,cur,u,more){
   const lk=ks.at(-1),dv=cur-planAt(lk),first=S.weights[ks[0]],lost=cur-first;
   const b=baseAt(dkey(addDays(parse(lk),-14)));let pace=null;
   if(b&&b.k<lk){const dd=(parse(lk)-parse(b.k))/864e5;if(dd>=7)pace=(cur-b.w)/dd*7}
-  const goal=PLAN.at(-1)[1],toGo=cv(cur)-cv(goal);
+  const wa=weekAvg();
   const chip=Math.abs(dv)<0.05?`<span class="chip w">${ic('check',13,2.6)}On plan</span>`:dv<0?`<span class="chip w">${ic('check',13,2.6)}${w1(cv(-dv))} ahead of plan</span>`:`<span class="chip">${w1(cv(dv))} ${u} behind plan</span>`;
   const sg=x=>(x>0.005?'+':x<-0.005?'−':'')+w1(Math.abs(x));
   return `<div class="card wcur"><div class="ch" style="align-items:flex-start"><div><div class="lbl">Current weight · ${shortDate(lk)}</div><div class="big tn">${w1(cv(cur))}<span>${u}</span></div></div>${chip}</div>
     <div class="st3"><div><b class="tn">${sg(cv(lost))} ${u}</b><span class="lbl">Since ${MONF[parse(ks[0]).getMonth()].slice(0,3)} ${parse(ks[0]).getDate()}</span></div>
       <div><b class="tn">${pace==null?'—':sg(cv(pace))+'/wk'}</b><span class="lbl">Pace · 2 wks</span></div>
-      <div><b class="tn">${toGo<=0.05?'Reached':w1(toGo)+' '+u}</b><span class="lbl">To goal</span></div></div>${more||''}</div>`;
+      <div><b class="tn">${wa?w1(cv(wa.avg))+' '+u:'—'}</b><span class="lbl">Week avg${wa?' · '+wa.n+' day'+(wa.n>1?'s':''):''}</span></div></div>${more||''}</div>`;
 }
 function cpTile(cur,u){
   const t=today(),ai=PLAN.findIndex(([k])=>k>=t);
@@ -1430,15 +1433,19 @@ function initSlide(){bindSlide(document.getElementById('slide'),startSession)}
 function bindSlide(sl,fn){
   if(!sl||sl.dataset.ok)return;sl.dataset.ok='1';
   const kn=sl.querySelector('.sl-knob'),fill=sl.querySelector('.sl-fill'),txt=sl.querySelector('.sl-txt');
-  let x=0,sx=0,drag=false,fired=false;
-  const max=()=>sl.clientWidth-56;
-  const set=v=>{x=v;kn.style.transform=`translateX(${v}px)`;fill.style.width=(v+52)+'px';txt.style.opacity=Math.max(0,1-v/160).toFixed(2)};
-  kn.addEventListener('pointerdown',e=>{if(fired)return;drag=true;sl.classList.remove('back');sx=e.clientX-x;try{kn.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  let x=0,sx=0,drag=false,fired=false,raf=0;
+  const max=()=>Math.max(0,sl.clientWidth-kn.offsetWidth-8);
+  const set=v=>{x=v;kn.style.transform=`translate3d(${v}px,0,0)`;fill.style.width=(v+kn.offsetWidth+4)+'px';txt.style.opacity=(Math.max(0,1-v/160)).toFixed(2)};
+  /* spring back by hand (no CSS transition): the knob is always drawn and always ends exactly at 0 */
+  const back=()=>{cancelAnimationFrame(raf);const from=x,t0=performance.now(),D=260;
+    const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);set(from*(1-e));if(k<1&&!drag)raf=requestAnimationFrame(step);else if(!drag){set(0);kn.style.opacity='1'}};
+    raf=requestAnimationFrame(step)};
+  kn.addEventListener('pointerdown',e=>{if(fired)return;cancelAnimationFrame(raf);drag=true;sx=e.clientX-x;try{kn.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   kn.addEventListener('pointermove',e=>{if(!drag)return;set(Math.max(0,Math.min(max(),e.clientX-sx)))});
   const end=()=>{if(!drag)return;drag=false;
     if(x>=max()*0.85){fired=true;set(max());try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}setTimeout(fn,140)}
-    else{sl.classList.add('back');set(0)}};
-  kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
+    else back()};
+  kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);kn.addEventListener('lostpointercapture',end);
   kn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!fired){fired=true;fn()}}});
   kn.addEventListener('click',e=>e.preventDefault());
 }
