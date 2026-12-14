@@ -376,6 +376,7 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .pl{display:flex;align-items:center;gap:12px;min-width:0}
 .pn{display:block;font-size:15px;font-weight:700;overflow-wrap:anywhere}
 .pm{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.nfnew{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:0 0 12px}
 .nf{display:flex;align-items:center;gap:12px;margin-top:14px;background:#1E1F23;border-radius:18px;padding:8px 14px 8px 8px;box-shadow:inset 0 0 0 1px var(--line)}
 .nf input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:18px;font-weight:800}
 .mcol{background:#1E1F23;border-radius:18px;padding:12px;display:block;box-shadow:inset 0 0 0 1px var(--line)}
@@ -1144,11 +1145,7 @@ function foodsSorted(){return [...S.foods].sort((a,b)=>a.name.localeCompare(b.na
 function vNutrition(){
   const fs=foodsSorted(),q=nk(nfQ),sh=fs.filter(f=>nk(f.name).includes(q));
   const mcol=(icon,col,name,id)=>`<label class="mcol"><span style="display:flex;align-items:center;gap:6px"><span class="mdot" style="width:22px;height:22px;background:${col}">${ic(icon,12,2)}</span><span class="lbl">${name}</span></span><input id="${id}" class="tn" inputmode="decimal" placeholder="0" autocomplete="off"><span class="lbl" style="font-size:11px">g / 100 g</span></label>`;
-  return `<div class="card"><div class="ch"><h3>New food</h3><span class="chip">per 100 g</span></div>
-    <label class="nf"><span class="fav on" id="nfI">+</span><input id="nfN" placeholder="Food name" maxlength="40" autocomplete="off" aria-label="Food name" oninput="$('#nfI').textContent=(this.value.trim()[0]||'+').toUpperCase()"></label>
-    <div class="grid3" style="margin-top:10px">${mcol('egg','var(--p)','Protein','nfP')}${mcol('drop','var(--f)','Fat','nfF')}${mcol('wheat','var(--c)','Carbs','nfC')}</div>
-    <label class="kin">${ic('flame',22,1.8)}<span style="flex:1"><span class="lbl">Kcal per 100 g</span><input id="nfK" class="tn" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Calories, kcal per 100 g"></span><span class="chip">you enter it</span></label>
-    <button class="btn" onclick="saveNewFood()">${ic('plus',18,2.2)}Save to my foods</button></div>
+  return `<button class="card nfnew" onclick="openMyFood('')"><span class="mdot" style="background:var(--txt);color:#121316">${ic('plus',20,2.4)}</span><span class="mt"><b style="font-size:16px;font-weight:800">New food</b><span class="lbl">Values per 100 g</span></span><span style="color:var(--mut);display:flex">${ic('chev',20,2)}</span></button>
   ${fs.length?`<label class="srch" style="background:var(--card);margin:0 0 12px">${ic('search',19)}<input placeholder="Search ${fs.length} food${fs.length===1?'':'s'}" value="${esc(nfQ)}" autocomplete="off" aria-label="Search my foods" oninput="nfQ=this.value;nfList()"></label>
   <div class="card" style="padding:8px 18px" id="nfL">${nfRows(sh)}</div>`:`<div class="card empty small">No saved foods yet. Values are per 100 g, so later you only type the grams.</div>`}`;
 }
@@ -1475,7 +1472,7 @@ function vHistory(){
 function gStep(k,d){const g=S.settings;g[k]=Math.max(k==='kcal'?500:0,Math.round((num(g[k])+d)/Math.abs(d))*Math.abs(d));save();render()}
 
 function nfRows(list){return list.length?list.map(f=>`<div class="frow"><span class="fav">${esc((f.name.trim()[0]||'?').toUpperCase())}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${fmt(f.k)} kcal · P ${r1(f.p)} · F ${r1(f.f)} · C ${r1(f.c)}</span></span><button class="x" aria-label="Edit ${esc(f.name)}" onclick="openMyFood('${f.id}')">${ic('edit',17,1.8)}</button><button class="x" aria-label="Delete ${esc(f.name)}" onclick="delMyFood('${f.id}')">${ic('trash',17,1.8)}</button></div>`).join(''):'<div class="empty small">Nothing found</div>'}
-function nfList(){const el=$('#nfL');if(el)el.innerHTML=nfRows(foodsSorted().filter(f=>nk(f.name).includes(nk(nfQ))))}
+function nfList(){const el=$('#nfL');if(!el)return;if(!el.dataset.mh){el.dataset.mh='1';el.style.minHeight=Math.min(el.offsetHeight,520)+'px'}el.innerHTML=nfRows(foodsSorted().filter(f=>nk(f.name).includes(nk(nfQ))))}
 function foodVals(n,p,f,c,k){
   const name=n.trim(),P=num(p),F=num(f),C=num(c),K=num(k);
   if(!name){toast('Enter a name');return null}
