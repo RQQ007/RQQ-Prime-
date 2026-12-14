@@ -158,6 +158,7 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 @media (prefers-reduced-motion:reduce){.shb.fade{animation:none}}
 .sheet.kb{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 160px 0 0 #1E1F23}
 .sheet.kb .shb{padding-bottom:20px}
+.sheet.kb .shf{display:none}   /* keyboard up: the basket bar would eat the form, so hide it until the keyboard closes */
 .sheet.drag{transition:none}
 .grab-z{flex:none;padding:12px 0 16px;touch-action:none;cursor:grab}
 .shb{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(env(safe-area-inset-bottom) + 24px)}
@@ -455,6 +456,25 @@ nav .plus svg{width:26px;height:26px}
 .rs-n div{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #rest.last .rs-pr{stroke:var(--f)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- steps ---------- */
+:root{--sg:#4ADE80;--sr:#F26B6B}
+.stw{padding:20px 16px 16px}
+.stw .big{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stw .big small{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0;margin-left:6px}
+.stst{display:inline-flex;align-items:center;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}
+.stst.ok{background:rgba(74,222,128,.16);color:var(--sg)}
+.stst.bad{background:rgba(242,107,107,.16);color:var(--sr)}
+.stbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:22px}
+.stcol{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0}
+.sttrack{height:146px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.stv{font-size:11px;font-weight:800;color:var(--txt);line-height:1}
+.stbar{width:100%;max-width:34px;border-radius:10px;min-height:6px;transition:height .35s}
+.stbar.e{background:var(--card3);height:6px}
+.stdn{font-size:12px;font-weight:700;color:var(--mut)}
+.stcol.t .stdn{color:var(--txt);font-weight:800}
+.stcol:disabled{cursor:default}
+.stc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px}
+.stc .big{font-size:22px;font-weight:800;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -482,7 +502,7 @@ nav .plus svg{width:26px;height:26px}
 
 <script>
 const KEY='today-app-v1';
-const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[],waist:{}};
+const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[],waist:{},steps:{}};
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const DOWF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -491,7 +511,7 @@ const LB=2.20462;
 
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[],waist:s.waist||{}};}
+    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[],waist:s.waist||{},steps:s.steps||{}};}
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF));
 }
@@ -519,7 +539,7 @@ function totals(k){
 
 /* ---------- render ---------- */
 function render(){
-  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History'};
+  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps'};
   const live=tab==='train'&&S.active;
   document.querySelector('header').style.display=live?'none':'';
   $('#title').textContent=titles[tab];
@@ -528,8 +548,8 @@ function render(){
   const showDays=tab==='today'||tab==='diary';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
-  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory}[tab]();
-  const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train'}[tab]||tab;
+  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps}[tab]();
+  const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train',steps:'today'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
 }
@@ -561,7 +581,8 @@ function vToday(){
     <div class="dial-chip"><span class="chip w${left<0?' over':''}">${fmt(Math.abs(left))} ${left<0?'over':'left'}</span></div></div>
     <div class="trio"><div><b class="tn">${fmt(g.kcal)}</b><span class="lbl">Goal</span></div><div><b class="tn">${Math.round(pct*100)}%</b><span class="lbl">Of goal</span></div><div><b class="tn">${logged} / ${MEALS.length}</b><span class="lbl">Meals</span></div></div></div>
   <div class="card mstrips">${mstrip('egg','Protein',t.p,g.p,'var(--p)')}${mstrip('drop','Fat',t.f,g.f,'var(--f)')}${mstrip('wheat','Carbs',t.c,g.c,'var(--c)')}</div>
-  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>`;
+  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>
+  ${stepsCard()}`;
 }
 function macro(n,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0;
@@ -585,6 +606,60 @@ function vDiary(){
   return h;
 }
 
+/* ---------- steps ---------- */
+const ST_GOAL=75000,ST_TOL=1000,ST_MIN=ST_GOAL-ST_TOL;   // week total >= 74 000 -> green, below -> red
+let stOff=0;                                              // 0 = this week, -1 = last week ...
+const stMon=off=>{const n=new Date();return addDays(n,-((n.getDay()+6)%7)+off*7)};
+function stWeek(off){
+  const m=stMon(off),tk=today();
+  const days=[0,1,2,3,4,5,6].map(i=>{const d=addDays(m,i),k=dkey(d),v=S.steps[k];return {d,k,v:v||0,has:v!=null,fut:k>tk,isT:k===tk}});
+  return {days,total:days.reduce((a,x)=>a+x.v,0),from:days[0].d,to:days[6].d};
+}
+const stOk=t=>t>=ST_MIN;
+const stK=v=>v>=1000?(Math.round(v/100)/10).toString().replace(/\.0$/,'')+'k':String(v);
+const stShort=d=>`${MONF[d.getMonth()].slice(0,3)} ${d.getDate()}`;
+function stepsCard(){
+  const w=stWeek(0),ok=stOk(w.total);
+  return `<button class="card stc" onclick="stOff=0;go('steps')"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('steps',20,1.8)}</span><span class="mt"><b>Steps</b><span class="lbl">This week</span></span><b class="big tn" style="color:${ok?'var(--sg)':'var(--sr)'}">${fmt(w.total)}</b>${CHEV}</button>`;
+}
+function vSteps(){
+  const w=stWeek(stOff),ok=stOk(w.total),col=ok?'var(--sg)':'var(--sr)',max=Math.max(...w.days.map(x=>x.v),1);
+  const bars=w.days.map(x=>{
+    const h=x.has&&x.v>0?Math.max(8,Math.round(x.v/max*104)):0;
+    return `<button class="stcol${x.isT?' t':''}" ${x.fut?'disabled':''} onclick="openSteps('${x.k}')" aria-label="${shortDate(x.k)}: ${x.has?fmt(x.v)+' steps':'not logged'}"><span class="sttrack">${x.has?`<span class="stv tn">${stK(x.v)}</span>`:''}${h?`<span class="stbar" style="height:${h}px;background:${col}"></span>`:`<span class="stbar e"></span>`}</span><span class="stdn">${DAB[x.d.getDay()]}</span></button>`}).join('');
+  const nx=stOff<0,lbl=stOff===0?'This week':stOff===-1?'Last week':'Week';
+  return `<div class="card" style="padding:14px 16px"><div class="ch"><button class="ib" aria-label="Previous week" onclick="stOff--;render()">${CHEVL}</button><span style="text-align:center"><b style="font-size:16px;font-weight:800">${lbl}</b><span class="lbl" style="display:block;margin-top:2px">${stShort(w.from)} – ${stShort(w.to)}</span></span><button class="ib" aria-label="Next week" ${nx?'':'disabled style="opacity:.35"'} onclick="stOff++;render()">${chevR()}</button></div></div>
+  <div class="card stw"><div class="ch" style="align-items:flex-end"><div class="big tn" style="color:${col}">${fmt(w.total)}<small>steps</small></div><span class="stst ${ok?'ok':'bad'}">${ok?'On target':fmt(ST_MIN-w.total)+' short'}</span></div>
+    <div class="lbl" style="margin-top:10px">Target ${fmt(ST_GOAL)} ± ${fmt(ST_TOL)} · green from ${fmt(ST_MIN)}</div>
+    <div class="stbars">${bars}</div></div>
+  <button class="btn" onclick="openSteps()">${ic('plus',18,2.4)}Log steps</button>`;
+}
+function openSteps(k){
+  const t=today();k=k||t;
+  openSheet(`<div class="ch"><div><div class="lbl" id="sDL"></div><h2>Log steps</h2></div><button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div>
+    <label class="dline">${ic('cal',18)}<input id="sD" type="date" value="${k}" max="${t}" aria-label="Date" onchange="stDateChg()"></label>
+    <div class="wpan"><label style="display:block;text-align:center"><span class="lbl">Steps</span><input id="sV" class="wbig tn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="Steps"></label></div>
+    <button class="btn" onclick="saveSteps()">${ic('check',18,2.4)}<span id="sSave">Save steps</span></button>
+    <button class="btn danger" id="sDel" onclick="delSteps()" style="display:none">Remove this day</button>`);
+  stDateChg();
+}
+function stDateChg(){
+  const k=$('#sD').value||today(),v=S.steps[k];
+  $('#sDL').textContent=shortDate(k);
+  $('#sV').value=v!=null?String(v):'';
+  $('#sSave').textContent=v!=null?'Update steps':'Save steps';
+  $('#sDel').style.display=v!=null?'':'none';
+}
+function stGo(k){const a=parse(k),m=addDays(a,-((a.getDay()+6)%7)),n=stMon(0);stOff=Math.round((new Date(m.getFullYear(),m.getMonth(),m.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/(7*864e5));tab='steps'}
+function saveSteps(){
+  const k=$('#sD').value||today(),v=parseInt(String($('#sV').value).replace(/\D/g,''),10);
+  if(!v||v>200000) return toast('Enter steps, 1 – 200 000');
+  if(k>today()) return toast('Pick today or an earlier day');
+  S.steps[k]=v;save();closeSheet();stGo(k);render();toast('Steps saved');
+}
+function delSteps(){
+  const k=$('#sD').value||today();delete S.steps[k];save();closeSheet();stGo(k);render();toast('Removed');
+}
 /* ---------- weight plan (checkpoints) ---------- */
 const PLAN=[['2026-12-07',87.7],['2026-12-14',86.9],['2026-12-21',86.0],['2026-12-28',85.2],['2027-01-04',84.4],['2027-01-11',83.6],['2027-01-18',82.7],['2027-01-25',81.9],['2027-02-01',81.1],['2027-02-08',80.3],['2027-02-15',79.5],['2027-02-22',78.6],['2027-03-01',77.8],['2027-03-08',77.0],['2027-03-15',76.2],['2027-03-22',75.4],['2027-03-25',75.0]];
 // weight on the checkpoint day, or the latest one in the 6 days before it
@@ -1163,7 +1238,7 @@ function closeSheet(){const sh=$('#sheet');selF=null;sh.classList.remove('drag')
     addEventListener('pointermove',mm);addEventListener('pointerup',mu)});
   $('#sheetBg').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 })();
-function plus(){tab==='weight'?openWeight():openFood()}
+function plus(){tab==='weight'?openWeight():tab==='steps'?openSteps():openFood()}
 
 /* ---------- my foods ---------- */
 let setTab='general',bask=null,pickQ='',gFood=null;
@@ -1401,6 +1476,7 @@ const ICP={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 book:'<path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1zM12 6v14"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
+steps:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4M4 13h4"/>',
 scale:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/>',
 dumb:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
