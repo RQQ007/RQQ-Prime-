@@ -195,6 +195,44 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .fav.on{background:var(--txt);color:#121316}
 .fplus{width:40px;height:40px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--card3);display:grid;place-items:center;flex:none}
 .fopen{background:var(--card);border-radius:22px;padding:14px;margin:8px 0}
+#pL .frow{width:calc(100% + 20px);margin:0 -10px;padding:11px 10px;border-top:0;border-radius:18px;position:relative;transition:background .22s ease}
+#pL .frow::before{content:'';position:absolute;left:10px;right:10px;top:0;height:1px;background:var(--line);transition:opacity .2s}
+#pL>.frow:first-child::before,#pL .frow.sel::before,#pL .frow.sel+.frow::before{opacity:0}
+#pL .frow.sel{background:var(--card2)}
+#pL .frow .fav{transition:background .22s,color .22s}
+.kbadge{margin-left:auto;flex:none;font-size:12px;font-weight:800;background:var(--txt);color:#121316;border-radius:99px;padding:4px 10px}
+.kbadge.new{animation:kppop .45s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes kppop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.sheet.kpo .shb{padding-bottom:calc(var(--kph,430px) + env(safe-area-inset-bottom) + 28px)}
+.kp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:3;border-radius:30px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#303137,#26272C);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(calc(100% + 48px));opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .22s ease;user-select:none;-webkit-user-select:none;touch-action:manipulation;will-change:transform}
+.kp.in{transform:none;opacity:1;pointer-events:auto}
+.kp-h{display:flex;align-items:center;gap:10px;padding:0 4px}
+.kp-t{flex:1;min-width:0;display:block}
+.kp-t b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-t span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:2px}
+.kp-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;flex:none;transition:background .15s,transform .15s}
+.kp-x:active{background:rgba(255,255,255,.18);transform:scale(.92)}
+.kp-d{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 4px}
+.kp-g{display:flex;align-items:baseline;gap:6px;min-width:0}
+.kp-g b{font-size:50px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kp-g i{width:3px;height:36px;border-radius:2px;background:var(--txt);align-self:center;margin-left:-3px;animation:kpcaret 1.05s steps(2,jump-none) infinite}
+@keyframes kpcaret{from{opacity:1}to{opacity:.12}}
+.kp-g span{font-size:18px;font-weight:700;color:var(--mut)}
+.kp-o{text-align:right;flex:none}
+.kp-o b{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kp-o small{font-size:12px;font-weight:700;color:var(--mut);margin-left:3px}
+.kp-o span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:3px;white-space:nowrap}
+.kp-p,.kp-k{display:grid;gap:6px}
+.kp-p{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kp-p button{height:34px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;font-weight:800;color:var(--mut);transition:background .18s,color .18s,transform .12s}
+.kp-p button.on{background:var(--txt);color:#121316}
+.kp-p button:active{transform:scale(.95)}
+.kp-k{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kp-k button{height:44px;border-radius:15px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);font-size:22px;font-weight:700;transition:background .12s,transform .12s}
+.kp-k button:active{background:rgba(255,255,255,.17);transform:scale(.95)}
+.kp-a{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:20px;background:var(--txt);color:#121316;font-weight:800;font-size:15px;transition:transform .15s,opacity .15s}
+.kp-a:active{transform:scale(.98);opacity:.9}
+@media (prefers-reduced-motion:reduce){.kp,.kbadge.new{transition:none;animation:none}.kp-g i{animation:none}}
 .gro{display:flex;gap:12px;margin-top:14px;align-items:flex-end}
 .gro label{flex:1}
 .gro input{display:block;width:100%;margin-top:6px;background:var(--card2);border:1px solid var(--card3);border-radius:16px;padding:14px 16px;font-weight:700;font-size:18px;outline:none}
@@ -1092,7 +1130,7 @@ function lockBody(on){const b=document.body,is=b.classList.contains('sclock');
 let shPrev=null,shKeep=0;
 function openSheet(html){
   const sh=$('#sheet'),was=sh.classList.contains('open'),old=$('#shb'),keepTop=was&&old&&shPrev===addMode?old.scrollTop:0;
-  shPrev=addMode;shKeep=keepTop;sh.classList.remove('drag');sh.style.transform='';
+  shPrev=addMode;shKeep=keepTop;sh.classList.remove('drag','kpo');selF=null;sh.style.transform='';
   sh.innerHTML='<div class="grab-z" aria-hidden="true"><div class="grab"></div></div><div class="shb" id="shb">'+html+'</div>';
   const f=sh.querySelector('.shb .sh-foot');
   if(f){const w=document.createElement('div');w.className='shf';w.appendChild(f);sh.appendChild(w)}
@@ -1100,13 +1138,13 @@ function openSheet(html){
   const nb=$('#shb');if(keepTop)nb.scrollTop=keepTop;else nb.classList.add('fade');
   lockBody(true);sh.classList.add('open');$('#sheetBg').classList.add('open');
   bindSlide(document.getElementById('bslide'),saveBasket)}
-function closeSheet(){const sh=$('#sheet');sh.classList.remove('drag');sh.style.transform='';sh.classList.remove('open');$('#sheetBg').classList.remove('open');document.activeElement?.blur();lockBody(false)}
+function closeSheet(){const sh=$('#sheet');selF=null;sh.classList.remove('drag');sh.style.transform='';sh.classList.remove('open');$('#sheetBg').classList.remove('open');document.activeElement?.blur();lockBody(false)}
 /* swipe the sheet down to close it */
 (function(){
   const sh=$('#sheet');let y0=0,x0=0,dy=0,on=false,can=false,inB=false,smp=[];
   const body=()=>document.getElementById('shb');
   const begin=(x,y,target)=>{const b=body();inB=!!(b&&b.contains(target));y0=y;x0=x;dy=0;on=false;smp=[[Date.now(),y]];
-    can=sh.classList.contains('open')&&!target.closest('.slide')&&(!inB||b.scrollTop<=0)};
+    can=sh.classList.contains('open')&&!target.closest('.slide,.kp')&&(!inB||b.scrollTop<=0)};
   const move=(x,y,target)=>{if(!can)return false;const d=y-y0,dx=x-x0;
     if(!on){if(d<0||(Math.abs(dx)>8&&Math.abs(dx)>d)){can=false;return false}
       if(inB&&body().scrollTop>0){can=false;return false}
@@ -1202,7 +1240,7 @@ function sheetPicker(){
   const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;addMode='picker';
   openSheet(`${addHead('My foods',`<button class="ib" aria-label="Back" onclick="selF=null;sheetAdd()">${ic('back',18,2)}</button>`)}
     ${mealGrid()}
-    ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" oninput="pickQ=this.value;pickList()"></label>`:''}
+    ${S.foods.length?`<label class="srch">${ic('search',19)}<input id="pQ" placeholder="Search my foods" autocomplete="off" value="${esc(pickQ)}" aria-label="Search my foods" onfocus="kpClose()" oninput="pickQ=this.value;pickList()"></label>`:''}
     <div id="pL" style="margin-top:6px"></div>`);
   pickList();if(shKeep)$('#shb').scrollTop=shKeep;
 }
@@ -1210,12 +1248,15 @@ function pickList(){
   const el=$('#pL');if(!el)return;
   if(!S.foods.length){el.innerHTML=`<div class="empty small">No saved foods yet.<br>Add them in Settings › My foods.</div>`;return}
   const q=nk(pickQ),fs=foodsSorted().filter(f=>nk(f.name).includes(q));
-  el.innerHTML=fs.length?fs.map(f=>{const ini=esc((f.name.trim()[0]||'?').toUpperCase()),sub=`per 100 g · ${fmt(f.k)} kcal · P ${r1(f.p)}`;
-    if(f.id!==selF)return `<button class="frow" onclick="pickFood('${f.id}')"><span class="fav">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span></button>`;
-    return `<div class="fopen"><button class="frow" style="border:0;padding:0" onclick="pickFood('${f.id}')"><span class="fav on">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span><span class="chip w">Selected</span></button>
-      <div class="gro"><label><span class="lbl">Grams</span><input id="gV" class="tn" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Grams" oninput="gCalc2()"></label><div class="gout"><b class="tn"><span id="gK">0</span> <span class="lbl">kcal</span></b><span class="lbl" id="gM">P 0 · F 0 · C 0</span></div></div>
-      <button class="btn" onclick="addGrams()">${ic('basket',18,1.9)}Add to basket</button></div>`}).join(''):`<div class="empty small">Nothing found</div>`;
+  /* keep the list height while searching so nothing jumps */
+  if(pickQ&&!el.dataset.mh){el.dataset.mh='1';el.style.minHeight=Math.min(el.offsetHeight,520)+'px'}
+  else if(!pickQ&&el.dataset.mh){delete el.dataset.mh;el.style.minHeight=''}
+  const added=n=>bask&&bask.items?bask.items.filter(x=>x.base===n).reduce((a,x)=>a+(x.g||0),0):0;
+  el.innerHTML=fs.length?fs.map(f=>{const ini=esc((f.name.trim()[0]||'?').toUpperCase()),sub=`per 100 g · ${fmt(f.k)} kcal · P ${r1(f.p)}`,sel=f.id===selF,ag=added(f.name);
+    return `<button class="frow${sel?' sel':''}" data-id="${f.id}" onclick="pickFood('${f.id}')"><span class="fav${sel?' on':''}">${ini}</span><span class="mt"><b>${esc(f.name)}</b><span class="lbl">${sub}</span></span>${ag?`<span class="kbadge${kpNew===f.id?' new':''}">✓ ${r1(ag)} g</span>`:''}</button>`}).join(''):`<div class="empty small">Nothing found</div>`;
+  kpNew=null;
 }
+
 function sheetGrams(id){
   gFood=S.foods.find(x=>x.id===id);if(!gFood)return;
   const m=bask&&bask.items.length?bask.meal:foodMeal;
@@ -1236,13 +1277,17 @@ function gCalc(){
   document.querySelectorAll('.qc').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
 }
 function addGrams(){
-  const g=num($('#gV').value),x=gFood;
+  const gi=$('#gV'),g=gi?num(gi.value):num(gStr),x=gFood;
   if(!x)return;if(!(g>0)||g>5000)return toast('Enter grams');
   if(!needMeal())return;
   if(!bask||!bask.items.length)bask={meal:foodMeal,date:sel,items:[]};
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
-  selF=null;pickQ='';sheetPicker();toast(`${x.name} added to basket (${bask.items.length})`);
+  x.lg=r1(g);save();
+  if(gi){selF=null;pickQ='';sheetPicker()}
+  else{kpNew=x.id;kpClose();pickList()}   /* list stays where it is, the row gets a check */
+  toast(`${x.name} added to basket (${bask.items.length})`);
 }
+
 function sheetBasket(){
   addMode='basket';const b=bask;if(!b||!b.items.length)return sheetAdd();
   const it=b.items,t=it.reduce((a,x)=>({k:a.k+x.kcal,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
@@ -1506,11 +1551,56 @@ function setMealA(k){if(bask&&bask.items.length)return;foodMeal=k;
   document.querySelectorAll('.mgrid button').forEach(b=>b.classList.toggle('on',b.dataset.m===k));
   const g=document.querySelector('.mgrid');if(g)g.classList.remove('need');
   if(addMode==='manual'){const h=document.getElementById('shT');if(h)h.textContent=mealName(k)}}
-function pickFood(id){selF=selF===id?null:id;gFood=S.foods.find(x=>x.id===id)||null;pickList();
-  if(selF)setTimeout(()=>{const i=$('#gV');if(i){i.focus({preventScroll:true});i.closest('.fopen').scrollIntoView({block:'nearest',behavior:'smooth'})}},60)}
-function gCalc2(){const x=gFood,g=num(($('#gV')||{}).value);if(!x)return;
-  $('#gK').textContent=fmt(x.k*g/100);$('#gM').textContent=`P ${r1(x.p*g/100)} · F ${r1(x.f*g/100)} · C ${r1(x.c*g/100)}`;
-  document.querySelectorAll('.qc').forEach(b=>b.classList.toggle('on',+b.dataset.g===g))}
+/* ---------- grams keypad (no system keyboard) ---------- */
+let gStr='100',gFresh=false,kpNew=null,kpRaf=0,kpShown=0,kpT=0,kpHold=0,kpRep=0;
+function KP(){return `<div class="kp-h"><span class="kp-t"><b id="kpN"></b><span id="kpS"></span></span><button class="kp-x" aria-label="Close" onclick="kpClose()">${ic('x',16,2.2)}</button></div>
+  <div class="kp-d"><div class="kp-g"><b id="kpG">0</b><i></i><span>g</span></div><div class="kp-o"><div><b id="kpK">0</b><small>kcal</small></div><span id="kpM"></span></div></div>
+  <div class="kp-p">${[50,100,150,200].map(v=>`<button data-g="${v}" onclick="kpPre(${v})">${v}</button>`).join('')}</div>
+  <div class="kp-k" onpointerdown="kpDown(event)" onpointerup="kpUp()" onpointerleave="kpUp()" onpointercancel="kpUp()">${['1','2','3','4','5','6','7','8','9','.','0','del'].map(k=>`<button data-k="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?ic('back',22,2):k}</button>`).join('')}</div>
+  <button class="kp-a" onclick="addGrams()">${ic('basket',18,1.9)}Add to basket</button>`}
+function kpTween(to){const el=$('#kpK');if(!el)return;const from=kpShown;kpShown=to;cancelAnimationFrame(kpRaf);
+  if(from===to){el.textContent=fmt(to);return}
+  const t0=performance.now(),D=170,st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)kpRaf=requestAnimationFrame(st)};kpRaf=requestAnimationFrame(st)}
+function kpRender(){const x=gFood;if(!x||!$('#kp'))return;const g=num(gStr);
+  $('#kpN').textContent=x.name;$('#kpS').textContent=fmt(x.k)+' kcal per 100 g';
+  $('#kpG').textContent=gStr===''?'0':gStr;
+  $('#kpM').textContent=`P ${r1(x.p*g/100)} · F ${r1(x.f*g/100)} · C ${r1(x.c*g/100)}`;
+  kpTween(Math.round(x.k*g/100));
+  document.querySelectorAll('.kp-p button').forEach(b=>b.classList.toggle('on',+b.dataset.g===g))}
+function kpKey(k){
+  if(k==='del'){gFresh=false;gStr=gStr.length>1?gStr.slice(0,-1):'0'}
+  else{let s=gFresh?'':gStr;gFresh=false;
+    if(k==='.'){if(s.includes('.'))return;if(s==='')s='0';s+='.'}
+    else{if(s==='0')s='';if(s.includes('.')&&s.split('.')[1].length>=1)return;if(s.replace('.','').length>=4)return;s+=k}
+    if(num(s)>5000)return;gStr=s}
+  kpRender()}
+function kpPre(v){gFresh=false;gStr=String(v);kpRender()}
+function kpDown(e){const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();const k=b.dataset.k;kpKey(k);
+  if(k==='del'){kpUp();kpHold=setTimeout(()=>{kpRep=setInterval(()=>{if(gStr==='0')return kpUp();kpKey('del')},65)},380)}}
+function kpUp(){clearTimeout(kpHold);clearInterval(kpRep)}
+function kpReveal(){const row=$('#pL .frow.sel'),b=$('#shb'),kp=$('#kp'),sh=$('#sheet');if(!row||!b||!kp)return;
+  const limit=sh.getBoundingClientRect().bottom-kp.offsetHeight-(parseFloat(getComputedStyle(kp).bottom)||10)-14,rb=row.getBoundingClientRect(),top=b.getBoundingClientRect().top;
+  if(rb.bottom>limit)b.scrollBy({top:rb.bottom-limit+10,behavior:'smooth'});else if(rb.top<top+6)b.scrollBy({top:rb.top-top-10,behavior:'smooth'})}
+function kpOpen(){
+  const sh=$('#sheet');let kp=$('#kp');
+  if(!kp){kp=document.createElement('div');kp.id='kp';kp.className='kp';kp.innerHTML=KP();sh.appendChild(kp)}
+  clearTimeout(kpT);
+  if(!kp.classList.contains('in'))kpShown=Math.round(gFood.k*num(gStr)/100);
+  kpRender();sh.classList.add('kpo');sh.style.setProperty('--kph',kp.offsetHeight+'px');
+  requestAnimationFrame(()=>{kp.classList.add('in');kpReveal()})}
+function kpClose(){
+  selF=null;kpUp();
+  document.querySelectorAll('#pL .frow.sel').forEach(r=>{r.classList.remove('sel');const f=r.querySelector('.fav');if(f)f.classList.remove('on')});
+  const kp=$('#kp');if(!kp)return;kp.classList.remove('in');
+  /* keep the reserved bottom space (class kpo) so the list never jumps when the keypad leaves */
+  clearTimeout(kpT)}
+function pickFood(id){
+  const a=document.activeElement;if(a&&a.id==='pQ')a.blur();
+  if(selF===id)return kpClose();
+  const f=S.foods.find(x=>x.id===id);if(!f)return;
+  selF=id;gFood=f;gStr=String(f.lg||100);gFresh=true;
+  document.querySelectorAll('#pL .frow').forEach(r=>{const on=r.dataset.id===id;r.classList.toggle('sel',on);const v=r.querySelector('.fav');if(v)v.classList.toggle('on',on)});
+  kpOpen()}
 const _render=render;render=function(){_render();afterSettings();restTick();initSlide()};
 render();
 
