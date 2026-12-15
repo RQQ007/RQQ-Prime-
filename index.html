@@ -456,6 +456,12 @@ nav .plus svg{width:26px;height:26px}
 .rs-n div{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 #rest.last .rs-pr{stroke:var(--f)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wkk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 6px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.wkk>span:first-child b{display:block;font-size:14px;font-weight:800}
+.wkk>span:first-child .lbl{display:block;margin-top:2px}
+.wkv{display:flex;align-items:baseline;gap:5px}
+.wkv b{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.wkv small{font-size:12px;font-weight:700;color:var(--mut)}
 /* ---------- steps ---------- */
 :root{--sg:#4ADE80;--sr:#F26B6B}
 .stw{padding:20px 16px 16px}
@@ -582,7 +588,7 @@ function vToday(){
     <div class="trio"><div><b class="tn">${fmt(g.kcal)}</b><span class="lbl">Goal</span></div><div><b class="tn">${Math.round(pct*100)}%</b><span class="lbl">Of goal</span></div><div><b class="tn">${logged} / ${MEALS.length}</b><span class="lbl">Meals</span></div></div></div>
   <div class="card mstrips">${mstrip('egg','Protein',t.p,g.p,'var(--p)')}${mstrip('drop','Fat',t.f,g.f,'var(--f)')}${mstrip('wheat','Carbs',t.c,g.c,'var(--c)')}</div>
   ${stepsCard()}
-  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>`;
+  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${wkKcal()}${rows}</div>`;
 }
 function macro(n,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0;
@@ -606,6 +612,12 @@ function vDiary(){
   return h;
 }
 
+/* ---------- week kcal (Mon..today, resets every Monday) ---------- */
+function wkKcal(){
+  const n=new Date(),m=addDays(n,-((n.getDay()+6)%7)),tk=today();let k=0,d=0;
+  for(let i=0;i<7;i++){const key=dkey(addDays(m,i));if(key>tk)break;d++;k+=(S.meals[key]||[]).reduce((a,x)=>a+num(x.kcal),0)}
+  return `<div class="wkk"><span><b>This week</b><span class="lbl">${d===1?'Mon':'Mon – '+DAB[n.getDay()]}</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span></div>`;
+}
 /* ---------- steps ---------- */
 const ST_GOAL=75000,ST_TOL=1000,ST_MIN=ST_GOAL-ST_TOL;   // week total >= 74 000 -> green, below -> red
 let stOff=0;                                              // 0 = this week, -1 = last week ...
