@@ -588,7 +588,8 @@ function vToday(){
     <div class="trio"><div><b class="tn">${fmt(g.kcal)}</b><span class="lbl">Goal</span></div><div><b class="tn">${Math.round(pct*100)}%</b><span class="lbl">Of goal</span></div><div><b class="tn">${logged} / ${MEALS.length}</b><span class="lbl">Meals</span></div></div></div>
   <div class="card mstrips">${mstrip('egg','Protein',t.p,g.p,'var(--p)')}${mstrip('drop','Fat',t.f,g.f,'var(--f)')}${mstrip('wheat','Carbs',t.c,g.c,'var(--c)')}</div>
   ${stepsCard()}
-  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${wkKcal()}${rows}</div>`;
+  ${wkKcal()}
+  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>`;
 }
 function macro(n,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0;
@@ -616,7 +617,7 @@ function vDiary(){
 function wkKcal(){
   const n=new Date(),m=addDays(n,-((n.getDay()+6)%7)),tk=today();let k=0,d=0;
   for(let i=0;i<7;i++){const key=dkey(addDays(m,i));if(key>tk)break;d++;k+=(S.meals[key]||[]).reduce((a,x)=>a+num(x.kcal),0)}
-  return `<div class="wkk"><span><b>This week</b><span class="lbl">${d===1?'Mon':'Mon – '+DAB[n.getDay()]}</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span></div>`;
+  return `<button class="card stc" onclick="go('diary')"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('flame',20,1.8)}</span><span class="mt"><b>Calories</b><span class="lbl">This week</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span>${CHEV}</button>`;
 }
 /* ---------- steps ---------- */
 const ST_GOAL=75000,ST_TOL=1000,ST_MIN=ST_GOAL-ST_TOL;   // week total >= 74 000 -> green, below -> red
