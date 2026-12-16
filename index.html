@@ -431,7 +431,7 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .stp b{font-size:17px}
 .rin{display:block;width:100%;margin-top:6px;height:48px;text-align:center;background:var(--card2);border:1px solid var(--card3);border-radius:16px;font-weight:800;outline:none}
 .addex{display:block;width:100%;min-height:52px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--card3);font-weight:800;font-size:14px;color:var(--mut);margin-bottom:4px}
-nav{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:74px;background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+nav{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:74px;background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:11px;font-weight:600;min-height:60px;justify-content:center}
 nav button i{width:44px;height:28px;border-radius:14px;display:grid;place-items:center}
 nav button svg{width:22px;height:22px}
@@ -439,7 +439,7 @@ nav button.on{color:var(--txt)}
 nav button.on i{background:var(--txt);color:#121316}
 nav button.lv i{box-shadow:inset 0 0 0 1.5px var(--txt)}
 nav button.on.lv i{box-shadow:none}
-nav .plus i{width:64px;height:64px;border-radius:50%;background:var(--txt);color:#121316;border:5px solid var(--bg);margin-top:-30px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+nav .plus i{width:58px;height:58px;border-radius:50%;background:var(--txt);color:#121316;border:5px solid var(--bg);margin-top:-30px;box-shadow:0 8px 20px rgba(0,0,0,.55)}
 nav .plus svg{width:26px;height:26px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-20px);opacity:0;visibility:hidden;pointer-events:none;background:var(--txt);color:#121316;padding:10px 18px;border-radius:99px;font-weight:800;font-size:14px;transition:transform .3s,opacity .3s,visibility .3s;z-index:60;max-width:calc(100% - 40px);text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -462,6 +462,43 @@ nav .plus svg{width:26px;height:26px}
 .wkv{display:flex;align-items:baseline;gap:5px}
 .wkv b{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .wkv small{font-size:12px;font-weight:700;color:var(--mut)}
+/* ---------- week deficit ---------- */
+.dflog{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px}
+.dft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dft .card{margin:0;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dft b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.dft small{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dfbt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dfbt .btn{margin:0}
+.dfr{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;align-items:center;gap:6px;width:100%;text-align:right;padding:11px 0;border-top:1px solid var(--card3);font-size:14px;font-weight:800;color:var(--txt)}
+.dfr>span:first-child{text-align:left}
+.dfr .dn{font-weight:700}
+.dfr .dn small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.dfr .sm{font-size:13px;font-weight:700;color:var(--mut)}
+.dfr.hd{border-top:0;padding:12px 0 6px;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.dfr.fut{color:var(--mut);opacity:.55}
+.dfr.open .dn{color:var(--mut)}
+.dfr.tot{font-size:15px}
+.dfr.tot .sm{color:var(--txt)}
+.dfin{display:block;background:var(--card2);border-radius:20px;padding:14px 18px;margin-top:12px}
+.dfin .lbl{display:flex;justify-content:space-between}
+.dfin small{font-size:11px;color:var(--mut)}
+.dfin input{width:100%;background:none;border:0;outline:none;color:var(--sg);font:800 30px Manrope,sans-serif;margin-top:4px;padding:0}
+.dfh{padding:20px 18px 18px}
+.dfh .big{font-size:48px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:10px}
+.dfbar{height:8px;border-radius:99px;background:var(--card3);overflow:hidden;margin-top:16px}
+.dfbar i{display:block;height:100%;border-radius:99px}
+.dfrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}
+.dfrow b{font-size:17px;font-weight:800;white-space:nowrap}
+.dfrow .t{font-size:14px;font-weight:700}
+.dfok{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600}
+.dfdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.dfd{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:800}
+.dfd .h{height:54px;width:100%;display:flex;flex-direction:column;align-items:center}
+.dfd .up{justify-content:flex-end}
+.dfd .z{width:100%;height:1px;background:#3A3C42}
+.dfd i{display:block;width:70%;min-height:3px}
+.dfd .n{font-size:12px;font-weight:700;color:var(--mut);margin-top:8px}
 /* ---------- steps ---------- */
 :root{--sg:#4ADE80;--sr:#F26B6B}
 .stw{padding:20px 16px 16px}
@@ -495,6 +532,7 @@ nav .plus svg{width:26px;height:26px}
   <button data-t="diary" onclick="go('diary')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1zM12 6v14"/></svg></i>Diary</button>
   <button class="plus" onclick="plus()" aria-label="Add"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></button>
   <button data-t="weight" onclick="go('weight')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/></svg></i>Weight</button>
+  <button data-t="week" onclick="dfOff=0;go('week')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg></i>Week</button>
   <button data-t="train" onclick="go('train')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg></i>Train</button>
 </nav>
 
@@ -508,7 +546,7 @@ nav .plus svg{width:26px;height:26px}
 
 <script>
 const KEY='today-app-v1';
-const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[],waist:{},steps:{}};
+const DEF={settings:{name:'',photo:'',kcal:2400,p:150,c:250,f:70,unit:'kg',goalWeight:null,sex:'f',age:28,height:168,activity:1.375,goal:'maintain'},meals:{},weights:{},train:{days:[],prog:{}},sessions:[],active:null,foods:[],waist:{},steps:{},cardio:{}};
 const MEALS=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']];
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const DOWF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -517,7 +555,7 @@ const LB=2.20462;
 
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[],waist:s.waist||{},steps:s.steps||{}};}
+    if(s){const D=JSON.parse(JSON.stringify(DEF));return {...D,...s,settings:{...D.settings,...s.settings},meals:s.meals||{},weights:s.weights||{},train:{...D.train,...s.train},sessions:s.sessions||[],active:s.active||null,foods:s.foods||[],waist:s.waist||{},steps:s.steps||{},cardio:s.cardio||{}};}
   }catch(e){}
   return JSON.parse(JSON.stringify(DEF));
 }
@@ -545,7 +583,7 @@ function totals(k){
 
 /* ---------- render ---------- */
 function render(){
-  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps'};
+  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps',week:'Week'};
   const live=tab==='train'&&S.active;
   document.querySelector('header').style.display=live?'none':'';
   $('#title').textContent=titles[tab];
@@ -554,7 +592,7 @@ function render(){
   const showDays=tab==='today'||tab==='diary';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
-  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps}[tab]();
+  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps,week:vDeficit}[tab]();
   const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train',steps:'today'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
@@ -587,8 +625,7 @@ function vToday(){
     <div class="dial-chip"><span class="chip w${left<0?' over':''}">${fmt(Math.abs(left))} ${left<0?'over':'left'}</span></div></div>
     <div class="trio"><div><b class="tn">${fmt(g.kcal)}</b><span class="lbl">Goal</span></div><div><b class="tn">${Math.round(pct*100)}%</b><span class="lbl">Of goal</span></div><div><b class="tn">${logged} / ${MEALS.length}</b><span class="lbl">Meals</span></div></div></div>
   <div class="card mstrips">${mstrip('egg','Protein',t.p,g.p,'var(--p)')}${mstrip('drop','Fat',t.f,g.f,'var(--f)')}${mstrip('wheat','Carbs',t.c,g.c,'var(--c)')}</div>
-  ${stepsCard()}
-  ${wkKcal()}
+  ${dfLog()}
   <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>`;
 }
 function macro(n,v,goal,col){
@@ -619,6 +656,76 @@ function wkKcal(){
   for(let i=0;i<7;i++){const key=dkey(addDays(m,i));if(key>tk)break;d++;k+=(S.meals[key]||[]).reduce((a,x)=>a+num(x.kcal),0)}
   return `<button class="card stc" onclick="go('diary')"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('flame',20,1.8)}</span><span class="mt"><b>Calories</b><span class="lbl">This week</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span>${CHEV}</button>`;
 }
+/* ---------- week deficit ----------
+   burn  = 2 850 x counted days
+   bonus = steps over 75 000 x 0.4 kcal per kg per 1 000 steps (current weight); fewer steps change nothing
+   cardio= active kcal as entered
+   deficit = burn + bonus + cardio - eaten (diary)
+   Current week counts only finished days (Mon .. yesterday); past weeks count all 7. */
+const DF_BURN=2850,DF_PLAN=750,DF_KG=7700;
+let dfOff=0;
+const dfDinner=k=>(S.meals[k]||[]).some(x=>x.meal==='dinner');
+// a day counts once it has diary entries and is over; today counts once its dinner and its steps are logged
+const dfOn=(k,tk)=>(S.meals[k]||[]).length>0&&(k<tk||(k===tk&&dfDinner(k)&&S.steps[k]!=null));
+function dfWt(endKey){const ks=Object.keys(S.weights).filter(k=>k<=endKey).sort();return ks.length?num(S.weights[ks[ks.length-1]],88):88}
+function dfWeek(off){
+  const m=stMon(off),tk=today(),days=[];
+  for(let i=0;i<7;i++){const d=addDays(m,i),k=dkey(d),on=dfOn(k,tk);
+    const eat=Math.round((S.meals[k]||[]).reduce((a,x)=>a+num(x.kcal),0));
+    days.push({d,k,on,fut:k>tk,eat,st:S.steps[k],ca:num(S.cardio[k]),has:(S.meals[k]||[]).length>0})}
+  const c=days.filter(x=>x.on),n=c.length,endK=days[6].k;
+  const steps=c.reduce((a,x)=>a+(x.st||0),0),wt=dfWt(n?c[n-1].k:endK);
+  const perK=0.4*wt,bonus=Math.round(Math.max(0,steps-ST_GOAL)/1000*perK);
+  const burn=DF_BURN*n,cardio=c.reduce((a,x)=>a+x.ca,0),eaten=c.reduce((a,x)=>a+x.eat,0);
+  const def=burn+bonus+cardio-eaten,plan=DF_PLAN*n;
+  const wk=Object.keys(S.weights).sort(),w0k=wk.filter(k=>k<=days[0].k).pop()||wk.find(k=>k>=days[0].k&&k<=endK),w1k=wk.filter(k=>k<=endK&&k<=tk).pop();
+  return {days,n,steps,perK,bonus,burn,cardio,eaten,def,plan,pct:plan?def/plan:0,final:n===7,from:days[0].d,to:days[6].d,
+    w0:w0k?num(S.weights[w0k]):null,w1:w1k&&w1k!==w0k?num(S.weights[w1k]):null};
+}
+const dfCol=w=>!w.n?'var(--mut)':w.def<=0||w.pct<.5?'var(--sr)':w.pct<.9?'#F5B44A':'var(--sg)';
+const dfSign=v=>(v>0?'−':v<0?'+':'')+fmt(Math.abs(Math.round(v)));
+function dfLog(){
+  if(S.steps[today()]!=null) return '';
+  return `<button class="card dflog" onclick="openSteps()"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('steps',20,1.8)}</span><span class="mt"><b>Today's steps</b><span class="lbl">Steps and cardio go to Week</span></span><span class="chip sm">${ic('plus',14,2.2)}Log</span></button>`;
+}
+function vDeficit(){
+  const w=dfWeek(dfOff),col=dfCol(w),cur=dfOff===0;
+  const lbl=cur?'This week':dfOff===-1?'Last week':'Week',nx=dfOff<0;
+  const kg=w.def>0?(w.def/DF_KG).toFixed(2):'0',avg=w.n?Math.round(w.def/w.n):0;
+  const sOk=w.steps>=ST_GOAL,sCol=sOk?'var(--sg)':'var(--sr)';
+  const tk=today();
+  const rows=w.days.map(x=>{
+    const dl=`${DAB[x.d.getDay()]} ${x.d.getDate()}`;
+    if(x.fut) return `<div class="dfr fut"><span class="dn">${dl}</span><span></span><span></span><span class="tn">—</span></div>`;
+    return `<button class="dfr${x.on?'':' open'}" onclick="openSteps('${x.k}')"><span class="dn">${dl}${x.k===tk?'<small>today</small>':''}</span><span class="tn sm">${x.st!=null?stK(x.st):'—'}</span><span class="tn sm" style="color:${x.ca?'var(--sg)':'var(--mut)'}">${x.ca?'+'+fmt(x.ca):'—'}</span><span class="tn">${x.has?fmt(x.eat):'—'}</span></button>`}).join('');
+  const wc=w.w0!=null&&w.w1!=null?`<div class="card stc"><span class="mt"><b>Weight check</b><span class="lbl">${r1(w.w0)} → ${r1(w.w1)} kg · scale</span></span><span class="stst ${w.w1<=w.w0?'ok':'bad'}">${w.w1<=w.w0?'−':'+'}${r1(Math.abs(w.w1-w.w0))} kg</span></div>`:'';
+  const chip=w.final?'<span class="stst ok">Final</span>':`<span class="stst" style="background:var(--card3);color:var(--txt)">In progress</span>`;
+  return `<div class="card" style="padding:14px 16px"><div class="ch"><button class="ib" aria-label="Previous week" onclick="dfOff--;render()">${CHEVL}</button><span style="text-align:center"><b style="font-size:16px;font-weight:800">${lbl}</b><span class="lbl" style="display:block;margin-top:2px">${stShort(w.from)} – ${stShort(w.to)}</span></span><button class="ib" aria-label="Next week" ${nx?'':'disabled style="opacity:.35"'} onclick="dfOff++;render()">${chevR()}</button></div></div>
+  <div class="card dfh" style="box-shadow:inset 0 0 0 1px ${w.final&&w.pct>=.9?'rgba(74,222,128,.2)':'rgba(255,255,255,.04)'}"><div class="ch"><span class="lbl" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700">Week deficit</span>${chip}</div>
+    <div class="big tn" style="color:${col}">${dfSign(w.def)}</div>
+    <div class="lbl" style="margin-top:8px;font-size:14px">kcal · ≈ ${kg} kg fat · ${fmt(avg)} kcal/day</div>
+    <div class="dfbar"><i style="width:${Math.max(0,Math.min(100,w.pct*100))}%;background:${col}"></i></div>
+    <div class="ch lbl" style="margin-top:8px"><span>${Math.round(w.pct*100)}% of plan</span><span>Plan ${fmt(w.plan)} · ${w.n} of 7 days</span></div>
+    ${w.final?'':'<div class="lbl" style="margin-top:10px">Final once Sunday dinner and steps are logged.</div>'}</div>
+  <div class="dft">
+    <div class="card"><span class="lbl">Steps</span><b class="tn" style="color:${sCol}">${stK(w.steps)}</b><small style="color:${w.bonus?'var(--sg)':'var(--mut)'}">${w.bonus?'+'+fmt(w.bonus)+' kcal':sOk?'+0 kcal':fmt(ST_GOAL-w.steps)+' to go'}</small></div>
+    <div class="card"><span class="lbl">Cardio</span><b class="tn">${fmt(w.cardio)}</b><small style="color:${w.cardio?'var(--sg)':'var(--mut)'}">+${fmt(w.cardio)} kcal</small></div>
+    <div class="card"><span class="lbl">Eaten</span><b class="tn">${fmt(w.eaten)}</b><small style="color:var(--sr)">−${fmt(w.eaten)} kcal</small></div>
+  </div>
+  <div class="dfbt"><button class="btn" onclick="openSteps()">${ic('steps',18,2)}Steps</button><button class="btn ghost" onclick="openSteps(null,1)">${ic('plus',18,2.4)}Cardio</button></div>
+  <div class="card" style="padding:16px 18px"><b style="font-size:15px">How it was counted</b>
+    <div class="dfrow"><span><span class="t">Base burn</span><span class="lbl" style="display:block">${fmt(DF_BURN)} × ${w.n} days</span></span><b class="tn">${fmt(w.burn)}</b></div>
+    <div class="dfok" style="background:${sOk?'rgba(74,222,128,.10)':'rgba(242,107,107,.10)'};color:${sOk?'#CFF5DC':'#F8C4C4'}">${ic(sOk?'check':'steps',16,2.4)}Steps ${fmt(w.steps)} / ${fmt(ST_GOAL)}${sOk?'':' · nothing added below goal'}</div>
+    <div class="dfrow"><span><span class="t">Extra steps</span><span class="lbl" style="display:block">${fmt(Math.max(0,w.steps-ST_GOAL))} over goal × ${Math.round(w.perK)} kcal / 1 000</span></span><b class="tn" style="color:${w.bonus?'var(--sg)':'var(--mut)'}">+${fmt(w.bonus)}</b></div>
+    <div class="dfrow"><span><span class="t">Cardio</span><span class="lbl" style="display:block">active kcal you entered</span></span><b class="tn" style="color:${w.cardio?'var(--sg)':'var(--mut)'}">+${fmt(w.cardio)}</b></div>
+    <div class="dfrow"><span><span class="t">Eaten</span><span class="lbl" style="display:block">from the diary</span></span><b class="tn" style="color:var(--sr)">−${fmt(w.eaten)}</b></div>
+    <div style="height:1px;background:var(--card3);margin:4px 0"></div>
+    <div class="dfrow"><span class="t" style="font-size:15px">Deficit</span><b class="tn" style="font-size:20px;color:${col}">${fmt(w.def)}</b></div></div>
+  <div class="card" style="padding:16px 18px"><b style="font-size:15px">By day</b>
+    <div class="dfr hd"><span>Day</span><span>Steps</span><span>Cardio</span><span>Eaten</span></div>${rows}
+    <div class="dfr tot"><span class="dn">Week</span><span class="tn sm">${stK(w.days.reduce((a,x)=>a+(x.st||0),0))}</span><span class="tn sm">+${fmt(w.days.reduce((a,x)=>a+x.ca,0))}</span><span class="tn">${fmt(w.days.reduce((a,x)=>a+x.eat,0))}</span></div></div>
+  ${wc}`;
+}
 /* ---------- steps ---------- */
 const ST_GOAL=75000,ST_TOL=1000,ST_MIN=ST_GOAL-ST_TOL;   // week total >= 74 000 -> green, below -> red
 let stOff=0;                                              // 0 = this week, -1 = last week ...
@@ -647,31 +754,39 @@ function vSteps(){
     <div class="stbars">${bars}</div></div>
   <button class="btn" onclick="openSteps()">${ic('plus',18,2.4)}Log steps</button>`;
 }
-function openSteps(k){
+function openSteps(k,fc){
   const t=today();k=k||t;
-  openSheet(`<div class="ch"><div><div class="lbl" id="sDL"></div><h2>Log steps</h2></div><button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div>
+  openSheet(`<div class="ch"><div><div class="lbl" id="sDL"></div><h2>Log activity</h2></div><button class="ib" aria-label="Close" onclick="closeSheet()">${ic('x',18,2)}</button></div>
     <label class="dline">${ic('cal',18)}<input id="sD" type="date" value="${k}" max="${t}" aria-label="Date" onchange="stDateChg()"></label>
     <div class="wpan"><label style="display:block;text-align:center"><span class="lbl">Steps</span><input id="sV" class="wbig tn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="Steps"></label></div>
-    <button class="btn" onclick="saveSteps()">${ic('check',18,2.4)}<span id="sSave">Save steps</span></button>
+    <label class="dfin"><span class="lbl">Cardio · active kcal<small>optional</small></span><span class="lbl" style="display:block;font-size:11px;margin-top:2px">From Apple Watch, goes straight to burn</span><input id="sC" class="tn" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" aria-label="Cardio active kcal"></label>
+    <button class="btn" onclick="saveSteps()">${ic('check',18,2.4)}<span id="sSave">Save</span></button>
+    <div class="hint" style="text-align:center">Saved to Week · steps alone or with cardio</div>
     <button class="btn danger" id="sDel" onclick="delSteps()" style="display:none">Remove this day</button>`);
-  stDateChg();
+  stDateChg();if(fc)setTimeout(()=>{const e=$('#sC');e&&e.focus()},350);
 }
 function stDateChg(){
   const k=$('#sD').value||today(),v=S.steps[k];
   $('#sDL').textContent=shortDate(k);
+  const c=S.cardio[k];
   $('#sV').value=v!=null?String(v):'';
-  $('#sSave').textContent=v!=null?'Update steps':'Save steps';
-  $('#sDel').style.display=v!=null?'':'none';
+  $('#sC').value=c!=null?String(c):'';
+  $('#sSave').textContent=v!=null||c!=null?'Update':'Save';
+  $('#sDel').style.display=v!=null||c!=null?'':'none';
 }
 function stGo(k){const a=parse(k),m=addDays(a,-((a.getDay()+6)%7)),n=stMon(0);stOff=Math.round((new Date(m.getFullYear(),m.getMonth(),m.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/(7*864e5));tab='steps'}
 function saveSteps(){
-  const k=$('#sD').value||today(),v=parseInt(String($('#sV').value).replace(/\D/g,''),10);
-  if(!v||v>200000) return toast('Enter steps, 1 – 200 000');
+  const k=$('#sD').value||today(),v=parseInt(String($('#sV').value).replace(/\D/g,''),10),c=parseInt(String($('#sC').value).replace(/\D/g,''),10);
+  if(!v&&!c) return toast('Enter steps or cardio kcal');
+  if(v>200000) return toast('Steps: up to 200 000');
+  if(c>5000) return toast('Cardio: up to 5 000 kcal');
   if(k>today()) return toast('Pick today or an earlier day');
-  S.steps[k]=v;save();closeSheet();stGo(k);render();toast('Steps saved');
+  if(v)S.steps[k]=v;
+  if(c)S.cardio[k]=c;else delete S.cardio[k];
+  save();closeSheet();render();toast('Saved to Week');
 }
 function delSteps(){
-  const k=$('#sD').value||today();delete S.steps[k];save();closeSheet();stGo(k);render();toast('Removed');
+  const k=$('#sD').value||today();delete S.steps[k];delete S.cardio[k];save();closeSheet();render();toast('Removed');
 }
 /* ---------- weight plan (checkpoints) ---------- */
 const PLAN=[['2026-12-07',87.7],['2026-12-14',86.9],['2026-12-21',86.0],['2026-12-28',85.2],['2027-01-04',84.4],['2027-01-11',83.6],['2027-01-18',82.7],['2027-01-25',81.9],['2027-02-01',81.1],['2027-02-08',80.3],['2027-02-15',79.5],['2027-02-22',78.6],['2027-03-01',77.8],['2027-03-08',77.0],['2027-03-15',76.2],['2027-03-22',75.4],['2027-03-25',75.0]];
@@ -1251,7 +1366,7 @@ function closeSheet(){const sh=$('#sheet');selF=null;sh.classList.remove('drag')
     addEventListener('pointermove',mm);addEventListener('pointerup',mu)});
   $('#sheetBg').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 })();
-function plus(){tab==='weight'?openWeight():tab==='steps'?openSteps():openFood()}
+function plus(){tab==='weight'?openWeight():tab==='steps'||tab==='week'?openSteps():openFood()}
 
 /* ---------- my foods ---------- */
 let setTab='general',bask=null,pickQ='',gFood=null;
@@ -1489,6 +1604,7 @@ const ICP={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 book:'<path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1zM12 6v14"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
+trend:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
 steps:'<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4M4 13h4"/>',
 scale:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/>',
 dumb:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
