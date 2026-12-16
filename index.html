@@ -118,7 +118,13 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .meals{padding:8px 20px}
 .mhd{padding:12px 0 6px}
 .mrow{display:flex;align-items:center;gap:14px;padding:11px 0;width:100%;text-align:left}
-.mrow+.mrow{border-top:1px solid var(--line)}
+.mrow+.mrow,.mgrp+.mgrp,.mrow+.mgrp,.mgrp+.mrow{border-top:1px solid var(--line)}
+.mgrp>.mrow{border-top:0}
+.mrow .cv{color:var(--mut);display:grid;place-items:center;transition:transform .2s;flex:none}
+.mgrp.open .cv{transform:rotate(90deg);color:var(--txt)}
+.mbody{background:var(--card2);border-radius:20px;padding:4px 14px 14px;margin:0 0 12px}
+.mbody .drow:first-child{border-top:0}
+.mbody .dtot{background:var(--card3,#2a2c31);margin-top:6px}
 .mt{flex:1;min-width:0}
 .mt b{display:block;font-size:15px;font-weight:700}
 .mt .lbl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -431,7 +437,7 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .stp b{font-size:17px}
 .rin{display:block;width:100%;margin-top:6px;height:48px;text-align:center;background:var(--card2);border:1px solid var(--card3);border-radius:16px;font-weight:800;outline:none}
 .addex{display:block;width:100%;min-height:52px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--card3);font-weight:800;font-size:14px;color:var(--mut);margin-bottom:4px}
-nav{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:74px;background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+nav{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:74px;background:var(--card);border-radius:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 nav button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:11px;font-weight:600;min-height:60px;justify-content:center}
 nav button i{width:44px;height:28px;border-radius:14px;display:grid;place-items:center}
 nav button svg{width:22px;height:22px}
@@ -529,7 +535,6 @@ nav .plus svg{width:26px;height:26px}
 
 <nav>
   <button data-t="today" onclick="go('today')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></i>Today</button>
-  <button data-t="diary" onclick="go('diary')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1zM12 6v14"/></svg></i>Diary</button>
   <button class="plus" onclick="plus()" aria-label="Add"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></button>
   <button data-t="weight" onclick="go('weight')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.5-2"/></svg></i>Weight</button>
   <button data-t="week" onclick="dfOff=0;go('week')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg></i>Week</button>
@@ -583,16 +588,16 @@ function totals(k){
 
 /* ---------- render ---------- */
 function render(){
-  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],diary:'Diary',weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps',week:'Week'};
+  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps',week:'Week'};
   const live=tab==='train'&&S.active;
   document.querySelector('header').style.display=live?'none':'';
   $('#title').textContent=titles[tab];
   $('#eyebrow').textContent=eyebrowFor();
   renderAvatar($('#avatar'));
-  const showDays=tab==='today'||tab==='diary';
+  const showDays=tab==='today';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
-  $('#main').innerHTML={today:vToday,diary:vDiary,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps,week:vDeficit}[tab]();
+  $('#main').innerHTML={today:vToday,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps,week:vDeficit}[tab]();
   const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train',steps:'today'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
@@ -612,21 +617,27 @@ function renderDays(){
 function go(t){if(t==='settings'&&!['settings','program'].includes(tab))prevTab=tab;if(t==='today'&&tab!=='today')dialT0=Date.now();tab=t;render();scrollTo({top:0})}
 function pick(k){if(tab==='today'&&k!==sel)dialT0=Date.now();sel=k;render()}
 
+let openM=null;
+function togM(k){openM=openM===k?null:k;render()}
 function vToday(){
   const t=totals(sel),g=S.settings,left=g.kcal-t.kcal,pct=g.kcal?t.kcal/g.kcal:0;
   const list=S.meals[sel]||[];
   const meals=MEALS.map(([k,l])=>{const it=list.filter(x=>x.meal===k);return {k,l,it,kc:it.reduce((a,x)=>a+x.kcal,0)}});
   const logged=meals.filter(m=>m.it.length).length;
-  const rows=meals.map(m=>m.it.length
-    ?`<button class="mrow" onclick="go('diary')"><span class="mdot" style="background:${MCOL[m.k]}">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">${esc(m.it.map(x=>baseName(x.name)).join(' · '))}</span></span><b class="tn">${fmt(m.kc)}</b></button>`
-    :`<button class="mrow" onclick="openFood('${m.k}')"><span class="mdot mo">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">Not logged yet</span></span><span class="chip sm">${ic('plus',14,2.2)}Add</span></button>`).join('');
+  const rows=meals.map(m=>{
+    if(!m.it.length)return `<button class="mrow" onclick="openFood('${m.k}')"><span class="mdot mo">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">Not logged yet</span></span><span class="chip sm">${ic('plus',14,2.2)}Add</span></button>`;
+    const op=openM===m.k,mt=m.it.reduce((a,x)=>({p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{p:0,f:0,c:0});
+    const body=op?`<div class="mbody">${m.it.map(it=>{const g=gramPart(it.name);return `<div class="drow"><span class="mt"><b style="white-space:normal">${esc(baseName(it.name))}${g?` <span>· ${esc(g)}</span>`:''}</b><span style="display:block;margin-top:3px">${MAC(it.p,it.f,it.c)}</span></span><b class="tn">${fmt(it.kcal)}</b><button class="x" onclick="delFood('${it.id}')" aria-label="Delete ${esc(baseName(it.name))}">${ic('x',16,2)}</button></div>`}).join('')}
+      <div class="dtot"><span class="lbl" style="color:var(--txt)">Total</span><span style="text-align:right"><b class="tn">${fmt(m.kc)}</b><span class="lbl"> kcal</span><span style="display:block;margin-top:3px">${MAC(mt.p,mt.f,mt.c)}</span></span></div>
+      <button class="addm" onclick="openFood('${m.k}')">${ic('plus',16,2.2)}Add to ${m.l.toLowerCase()}</button></div>`:'';
+    return `<div class="mgrp${op?' open':''}"><button class="mrow" onclick="togM('${m.k}')" aria-expanded="${op}"><span class="mdot" style="background:${MCOL[m.k]}">${ic(MI[m.k],20)}</span><span class="mt"><b>${m.l}</b><span class="lbl">${op?m.it.length+' item'+(m.it.length>1?'s':''):esc(m.it.map(x=>baseName(x.name)).join(' · '))}</span></span><b class="tn">${fmt(m.kc)}</b><span class="cv">${ic('chev',16,2.2)}</span></button>${body}</div>`}).join('');
   return `<div class="card dialc"><div class="dialw">${dial(pct)}
     <div class="dial-c">${ic('flame',22,1.8)}<div class="dial-n tn">${fmt(t.kcal)}</div><div class="lbl" style="margin-top:6px">kcal eaten</div></div>
     <div class="dial-chip"><span class="chip w${left<0?' over':''}">${fmt(Math.abs(left))} ${left<0?'over':'left'}</span></div></div>
     <div class="trio"><div><b class="tn">${fmt(g.kcal)}</b><span class="lbl">Goal</span></div><div><b class="tn">${Math.round(pct*100)}%</b><span class="lbl">Of goal</span></div><div><b class="tn">${logged} / ${MEALS.length}</b><span class="lbl">Meals</span></div></div></div>
   <div class="card mstrips">${mstrip('egg','Protein',t.p,g.p,'var(--p)')}${mstrip('drop','Fat',t.f,g.f,'var(--f)')}${mstrip('wheat','Carbs',t.c,g.c,'var(--c)')}</div>
   ${dfLog()}
-  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><button class="lnk" onclick="go('diary')">Diary ${ic('chev',16,2)}</button></div>${rows}</div>`;
+  <div class="card meals"><div class="ch mhd"><h3>Meals</h3><span class="lbl">${logged} of ${MEALS.length} logged</span></div>${rows}</div>`;
 }
 function macro(n,v,goal,col){
   const w=goal?Math.min(v/goal*100,100):0;
@@ -634,27 +645,11 @@ function macro(n,v,goal,col){
   <div class="bar"><i style="width:${w}%;background:${col}"></i></div></div>`;
 }
 
-function vDiary(){
-  const list=S.meals[sel]||[],t=totals(sel);
-  const g=S.settings;
-  let h=`<div class="card dsum">${[['flame','Calories',t.kcal,g.kcal,'var(--txt)'],['egg','Protein',t.p,g.p,'var(--p)'],['drop','Fat',t.f,g.f,'var(--f)'],['wheat','Carbs',t.c,g.c,'var(--c)']].map(([i,l,v,goal,c])=>`<div class="ds"><span class="mdot s" style="background:${c}">${ic(i,17,1.9)}</span><b class="tn">${fmt(v)}</b><small>${l}</small><div class="bar"><i style="width:${num(goal)?Math.min(v/goal*100,100):0}%;background:${c}"></i></div></div>`).join('')}</div>`;
-  for(const[k,l] of MEALS){
-    const items=list.filter(x=>x.meal===k),kc=items.reduce((a,x)=>a+x.kcal,0),mt=items.reduce((a,x)=>({p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{p:0,f:0,c:0});
-    if(!items.length){h+=`<div class="card memp"><span class="mdot mo" style="width:40px;height:40px">${ic(MI[k],19)}</span><h3>${l}</h3><button class="chip w" style="padding:10px 14px" onclick="openFood('${k}')">${ic('plus',14,2.4)}Add ${l.toLowerCase()}</button></div>`;continue}
-    h+=`<div class="card mcard"><div class="mcard-h"><span class="mdot" style="background:${MCOL[k]}">${ic(MI[k],19)}</span><h3>${l}</h3><b class="tn">${fmt(kc)} <span class="lbl">kcal</span></b></div>
-    <div style="margin-top:6px">${items.map(it=>{const g=gramPart(it.name);return `<div class="drow"><span class="mt"><b style="white-space:normal">${esc(baseName(it.name))}${g?` <span>· ${esc(g)}</span>`:''}</b><span style="display:block;margin-top:3px">${MAC(it.p,it.f,it.c)}</span></span>
-      <b class="tn">${fmt(it.kcal)}</b><button class="x" onclick="delFood('${it.id}')" aria-label="Delete ${esc(baseName(it.name))}">${ic('x',16,2)}</button></div>`}).join('')}</div>
-    <div class="dtot"><span class="lbl" style="color:var(--txt)">Total</span><span style="text-align:right"><b class="tn">${fmt(kc)}</b><span class="lbl"> kcal</span><span style="display:block;margin-top:3px">${MAC(mt.p,mt.f,mt.c)}</span></span></div>
-    <button class="addm" onclick="openFood('${k}')">${ic('plus',16,2.2)}Add ${l.toLowerCase()}</button></div>`;
-  }
-  return h;
-}
-
 /* ---------- week kcal (Mon..today, resets every Monday) ---------- */
 function wkKcal(){
   const n=new Date(),m=addDays(n,-((n.getDay()+6)%7)),tk=today();let k=0,d=0;
   for(let i=0;i<7;i++){const key=dkey(addDays(m,i));if(key>tk)break;d++;k+=(S.meals[key]||[]).reduce((a,x)=>a+num(x.kcal),0)}
-  return `<button class="card stc" onclick="go('diary')"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('flame',20,1.8)}</span><span class="mt"><b>Calories</b><span class="lbl">This week</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span>${CHEV}</button>`;
+  return `<button class="card stc" onclick="go('today')"><span class="mdot" style="background:var(--card3);color:var(--txt)">${ic('flame',20,1.8)}</span><span class="mt"><b>Calories</b><span class="lbl">This week</span></span><span class="wkv"><b class="tn">${fmt(Math.round(k))}</b><small>kcal</small></span>${CHEV}</button>`;
 }
 /* ---------- week deficit ----------
    burn  = 2 850 x counted days
@@ -1034,7 +1029,7 @@ function eyebrowFor(){
   if(tab==='weight') return 'Goal '+w1(cv(PLAN.at(-1)[1]))+' '+S.settings.unit+' · '+MONF[parse(PLAN.at(-1)[0]).getMonth()]+' '+parse(PLAN.at(-1)[0]).getDate();
   if(tab==='train'){const ws=weekStart();return 'Week of '+MONF[ws.getMonth()]+' '+ws.getDate()}
   if(tab==='summary'){const s=S.sessions.find(x=>x.id===sumId);return longDate(s?s.date:today())}
-  return longDate(tab==='today'||tab==='diary'?sel:today());
+  return longDate(tab==='today'?sel:today());
 }
 function pName(d){const p=T().prog[d];return (p&&p.name&&p.name.trim())||DOWF[d]+' workout'}
 function exList(d){const p=T().prog[d];return p?p.ex.filter(e=>e.name&&e.name.trim()):[]}
