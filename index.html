@@ -712,7 +712,6 @@ function vDeficit(){
     <div class="card"><span class="lbl">Cardio</span><b class="tn">${fmt(w.cardio)}</b><small style="color:${w.cardio?'var(--sg)':'var(--mut)'}">+${fmt(w.cardio)} kcal</small></div>
     <div class="card"><span class="lbl">Eaten</span><b class="tn">${fmt(w.eaten)}</b><small style="color:var(--sr)">−${fmt(w.eaten)} kcal</small></div>
   </div>
-  <div class="dfbt"><button class="btn" onclick="openSteps()">${ic('steps',18,2)}Steps</button><button class="btn ghost" onclick="openSteps(null,1)">${ic('plus',18,2.4)}Cardio</button></div>
   <div class="card" style="padding:16px 18px"><b style="font-size:15px">How it was counted</b>
     <div class="dfrow"><span><span class="t">Base burn</span><span class="lbl" style="display:block">${fmt(DF_BURN)} × ${w.n} days</span></span><b class="tn">${fmt(w.burn)}</b></div>
     <div class="dfok" style="background:${sOk?'rgba(74,222,128,.10)':'rgba(242,107,107,.10)'};color:${sOk?'#CFF5DC':'#F8C4C4'}">${ic(sOk?'check':'steps',16,2.4)}Steps ${fmt(w.steps)} / ${fmt(ST_GOAL)}${sOk?'':' · nothing added below goal'}</div>
