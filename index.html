@@ -670,11 +670,12 @@ function dfWeek(off){
     days.push({d,k,on,fut:k>tk,eat,st:S.steps[k],ca:num(S.cardio[k]),has:(S.meals[k]||[]).length>0})}
   const c=days.filter(x=>x.on),n=c.length,endK=days[6].k;
   const steps=c.reduce((a,x)=>a+(x.st||0),0),wt=dfWt(n?c[n-1].k:endK);
+  const stAll=days.filter(x=>!x.fut).reduce((a,x)=>a+(x.st||0),0),caAll=days.filter(x=>!x.fut).reduce((a,x)=>a+x.ca,0);
   const perK=0.4*wt,bonus=Math.round(Math.max(0,steps-ST_GOAL)/1000*perK);
   const burn=DF_BURN*n,cardio=c.reduce((a,x)=>a+x.ca,0),eaten=c.reduce((a,x)=>a+x.eat,0);
   const def=burn+bonus+cardio-eaten,plan=DF_PLAN*n;
   const wk=Object.keys(S.weights).sort(),w0k=wk.filter(k=>k<=days[0].k).pop()||wk.find(k=>k>=days[0].k&&k<=endK),w1k=wk.filter(k=>k<=endK&&k<=tk).pop();
-  return {days,n,steps,perK,bonus,burn,cardio,eaten,def,plan,pct:plan?def/plan:0,final:n===7,from:days[0].d,to:days[6].d,
+  return {days,n,steps,stAll,caAll,perK,bonus,burn,cardio,eaten,def,plan,pct:plan?def/plan:0,final:n===7,from:days[0].d,to:days[6].d,
     w0:w0k?num(S.weights[w0k]):null,w1:w1k&&w1k!==w0k?num(S.weights[w1k]):null};
 }
 const dfCol=w=>!w.n?'var(--mut)':w.def<=0||w.pct<.5?'var(--sr)':w.pct<.9?'#F5B44A':'var(--sg)';
@@ -687,7 +688,7 @@ function vDeficit(){
   const w=dfWeek(dfOff),col=dfCol(w),cur=dfOff===0;
   const lbl=cur?'This week':dfOff===-1?'Last week':'Week',nx=dfOff<0;
   const kg=w.def>0?(w.def/DF_KG).toFixed(2):'0',avg=w.n?Math.round(w.def/w.n):0;
-  const sOk=w.steps>=ST_GOAL,sCol=sOk?'var(--sg)':'var(--sr)';
+  const sOk=w.steps>=ST_GOAL,tOk=w.stAll>=ST_GOAL,tBon=Math.round(Math.max(0,w.stAll-ST_GOAL)/1000*w.perK),sCol=tOk?'var(--sg)':'var(--sr)';
   const tk=today();
   const rows=w.days.map(x=>{
     const dl=`${DAB[x.d.getDay()]} ${x.d.getDate()}`;
@@ -703,10 +704,11 @@ function vDeficit(){
     <div class="ch lbl" style="margin-top:8px"><span>${Math.round(w.pct*100)}% of plan</span><span>Plan ${fmt(w.plan)} · ${w.n} of 7 days</span></div>
     ${w.final?'':'<div class="lbl" style="margin-top:10px">Final once Sunday dinner and steps are logged.</div>'}</div>
   <div class="dft">
-    <div class="card"><span class="lbl">Steps</span><b class="tn" style="color:${sCol}">${stK(w.steps)}</b><small style="color:${w.bonus?'var(--sg)':'var(--mut)'}">${w.bonus?'+'+fmt(w.bonus)+' kcal':sOk?'+0 kcal':fmt(ST_GOAL-w.steps)+' to go'}</small></div>
-    <div class="card"><span class="lbl">Cardio</span><b class="tn">${fmt(w.cardio)}</b><small style="color:${w.cardio?'var(--sg)':'var(--mut)'}">+${fmt(w.cardio)} kcal</small></div>
+    <div class="card"><span class="lbl">Steps</span><b class="tn" style="color:${sCol}">${stK(w.stAll)}</b><small style="color:${tBon?'var(--sg)':'var(--mut)'}">${tBon?'+'+fmt(tBon)+' kcal':tOk?'+0 kcal':fmt(ST_GOAL-w.stAll)+' to go'}</small></div>
+    <div class="card"><span class="lbl">Cardio</span><b class="tn">${fmt(w.caAll)}</b><small style="color:${w.caAll?'var(--sg)':'var(--mut)'}">+${fmt(w.caAll)} kcal</small></div>
     <div class="card"><span class="lbl">Eaten</span><b class="tn">${fmt(w.eaten)}</b><small style="color:var(--sr)">−${fmt(w.eaten)} kcal</small></div>
   </div>
+  ${(()=>{const t=w.days.find(x=>x.k===tk);return t&&!t.on&&(t.st!=null||t.ca)?`<div class="lbl" style="margin:-4px 4px 12px">Today's steps are shown above. Today joins the deficit once dinner is logged.</div>`:''})()}
   <div class="card" style="padding:16px 18px"><b style="font-size:15px">How it was counted</b>
     <div class="dfrow"><span><span class="t">Base burn</span><span class="lbl" style="display:block">${fmt(DF_BURN)} × ${w.n} days</span></span><b class="tn">${fmt(w.burn)}</b></div>
     <div class="dfok" style="background:${sOk?'rgba(74,222,128,.10)':'rgba(242,107,107,.10)'};color:${sOk?'#CFF5DC':'#F8C4C4'}">${ic(sOk?'check':'steps',16,2.4)}Steps ${fmt(w.steps)} / ${fmt(ST_GOAL)}${sOk?'':' · nothing added below goal'}</div>
