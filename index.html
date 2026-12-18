@@ -316,6 +316,11 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .hero .ht{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:8px;line-height:1.15}
 .hst{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;font-weight:700}
 .hst span{display:flex;align-items:center;gap:5px}
+.cdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.cdg div{background:var(--card2);border-radius:16px;padding:12px 14px}
+.cdg small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.cdg b{display:block;font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.cdg b span{font-size:13px;font-weight:700;color:var(--mut);margin-left:3px}
 .hlast{font-size:12px;font-weight:700;color:var(--mut);text-align:center;margin-top:10px}
 .slide{position:relative;height:56px;border-radius:28px;background:var(--card2);box-shadow:inset 0 0 0 1px #3A3C42;overflow:hidden;margin-top:18px;user-select:none;-webkit-user-select:none;touch-action:none}
 .sl-fill{position:absolute;left:0;top:0;bottom:0;width:52px;border-radius:28px;background:rgba(242,243,245,.10)}
@@ -588,7 +593,7 @@ function totals(k){
 
 /* ---------- render ---------- */
 function render(){
-  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps',week:'Week'};
+  const titles={today:sel===today()?'Today':DOWF[parse(sel).getDay()],weight:'Weight',settings:'Settings',train:'Train',progress:'Progress',summary:'Summary',program:'Program',activity:'Activity',history:'History',steps:'Steps',week:'Week',cardio:'Cardio'};
   const live=tab==='train'&&S.active;
   document.querySelector('header').style.display=live?'none':'';
   $('#title').textContent=titles[tab];
@@ -597,8 +602,8 @@ function render(){
   const showDays=tab==='today';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
-  $('#main').innerHTML={today:vToday,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps,week:vDeficit}[tab]();
-  const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train',steps:'today'}[tab]||tab;
+  $('#main').innerHTML={today:vToday,weight:vWeight,settings:vSettings,train:vTrain,progress:vProgress,summary:vSummary,program:vProgram,activity:vActivity,history:vHistory,steps:vSteps,week:vDeficit,cardio:vCardio}[tab]();
+  const nt={progress:'train',summary:'train',activity:'train',history:'train',program:'train',cardio:'train',steps:'today'}[tab]||tab;
   document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   $('nav [data-t="train"]').classList.toggle('lv',!!S.active);
 }
@@ -1062,7 +1067,7 @@ function vTrain(){
     if(done.length){const s=done.at(-1);
       hero=`<div class="card hero cpc"><div class="ch"><span class="lbl">Done today</span><span class="chip">${ic('clock',13,2)}${dur(s.end-s.start)}</span></div>
         <div class="ht">${esc(s.name)}</div><div class="hst"><span>${ic('check',15,2.2)}${sesSets(s)} sets</span><span>${ic('dumb',15,2)}${fmt(sesVol(s))} kg</span></div>
-        <button class="btn" onclick="openSummary('${s.id}')">View summary</button><button class="btn ghost" style="margin-top:10px" onclick="startSession()">Start another session</button></div>`;
+        <button class="btn" onclick="openSummary('${s.id}')">View summary</button><button class="btn ghost" style="margin-top:10px" onclick="startSession()">Start another session</button></div>`+cardioCard(tk);
     }else if(!ex.length){
       hero=`<div class="card hero cpc"><span class="lbl">Today · ${DOWF[dow]}</span><div class="ht">${esc(pName(dow))}</div><div class="hint">No exercises yet</div><button class="btn" onclick="openProgram(${dow})">Add exercises</button></div>`;
     }else{
@@ -1077,7 +1082,7 @@ function vTrain(){
   }else{
     let nd=null;for(let i=1;i<=7;i++){const d=addDays(now,i);if(days.includes(d.getDay())){nd=d;break}}
     planDay=nd?nd.getDay():null;
-    hero=`<div class="card hero"><span class="lbl">Rest day</span><div class="ht">Recover</div><div class="hint">Next · ${nd?longDate(dkey(nd))+' · '+esc(pName(nd.getDay())):'—'}</div></div>`;
+    hero=cPlan(dow)?cardioCard(tk):`<div class="card hero"><span class="lbl">Rest day</span><div class="ht">Recover</div><div class="hint">Next · ${nd?longDate(dkey(nd))+' · '+esc(pName(nd.getDay())):'—'}</div></div>`;
   }
   let planCard='';
   if(planDay!=null){const ex=exList(planDay),cols=['var(--p)','var(--p)','var(--p)','var(--f)','var(--f)','var(--c)','var(--c)','var(--c)'];
@@ -1174,9 +1179,29 @@ function finishSession(){
   if(!sesSets(a)){if(confirm('No sets logged yet. Discard this session?')){S.active=null;save();render()}return}
   if(a.ex.some(e=>e.sets.some(s=>!s.done))&&!confirm('Some sets are not marked done. Finish anyway?'))return;
   const s={...a,rest:undefined,end:Date.now(),ex:a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length)};
-  S.sessions.push(s);S.active=null;save();openSummary(s.id);
+  S.sessions.push(s);S.active=null;save();
+  if(s.date===today()&&cPlan(parse(s.date).getDay())){sumId=s.id;sumFrom='train';go('cardio');return}
+  openSummary(s.id);
 }
 function cancelSession(){if(confirm('Cancel this session? Logged sets will be lost.')){S.active=null;save();render();scrollTo({top:0})}}
+/* cardio plan: Mon/Wed/Fri after strength, Sat/Sun on its own */
+const CPLAN={wd:{t:'After strength',min:15,spd:5,inc:7,kcal:95,hr:'110–125',tip:'2 min warm-up at 0–3%, then 7%. No handrails.'},
+  we:{t:'Weekend walk',min:60,spd:5,inc:3,kcal:320,hr:'105–120',tip:'Easy talking pace. Keep water with you.'}};
+function cPlan(d){return [1,3,5].includes(d)?CPLAN.wd:[6,0].includes(d)?CPLAN.we:null}
+function cDone(k){return !!(T().cdone&&T().cdone[k])}
+function toggleCardio(k){const t=T();t.cdone=t.cdone||{};if(t.cdone[k])delete t.cdone[k];else{t.cdone[k]=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}save();render()}
+function cardioCard(k,extra){const p=cPlan(parse(k).getDay());if(!p)return '';const dn=cDone(k);
+  return `<div class="card hero cpc"><div class="ch"><span class="lbl">Cardio · ${p.t}</span><span class="chip">${dn?ic('check',13,2.6)+'Done':'Treadmill'}</span></div>
+    <div class="ht">Incline walk</div>
+    <div class="cdg"><div><small>Time</small><b class="tn">${p.min}<span>min</span></b></div><div><small>Speed</small><b class="tn">${p.spd}<span>km/h</span></b></div>
+      <div><small>Incline</small><b class="tn">${p.inc}<span>%</span></b></div><div><small>Burn</small><b class="tn">~${p.kcal}<span>kcal</span></b></div></div>
+    <div class="hint">Pulse ~${p.hr} bpm · ${p.tip}</div>
+    <button class="btn${dn?' ghost':''}" onclick="toggleCardio('${k}')">${dn?'Undo':'Mark cardio done'}</button>${extra||''}</div>`}
+function vCardio(){const s=S.sessions.find(x=>x.id===sumId);
+  return `<div style="display:flex;align-items:center;gap:14px;padding-top:4px"><span class="okb">${ic('check',30,2.4)}</span>
+    <div style="min-width:0"><h1 style="font-size:27px;margin-top:0">Strength done</h1><div class="lbl" style="font-size:14px;margin-top:2px">${s?esc(s.name)+' · '+dur(s.end-s.start):'Next up: cardio'}</div></div></div>
+    <div style="height:14px"></div>${cardioCard(s?s.date:today(),s?`<button class="btn ghost" style="margin-top:10px" onclick="openSummary('${s.id}')">View strength summary</button>`:'')}
+    <button class="btn ghost" style="margin-top:2px;color:var(--mut)" onclick="go('train')">Back to Train</button>`}
 function openSummary(id,from){sumId=id;sumFrom=from||'train';go('summary')}
 function delSession(id){if(!confirm('Delete this session?'))return;S.sessions=S.sessions.filter(s=>s.id!==id);save();toast('Session deleted');go(sumFrom)}
 
