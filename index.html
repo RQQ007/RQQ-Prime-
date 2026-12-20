@@ -454,6 +454,8 @@ nav .plus i{width:58px;height:58px;border-radius:50%;background:var(--txt);color
 nav .plus svg{width:26px;height:26px}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-20px);opacity:0;visibility:hidden;pointer-events:none;background:var(--txt);color:#121316;padding:10px 18px;border-radius:99px;font-weight:800;font-size:14px;transition:transform .3s,opacity .3s,visibility .3s;z-index:60;max-width:calc(100% - 40px);text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}
+.toast.undo button{border:0;background:#121316;color:var(--txt);font:inherit;font-size:13px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer}
 #rest{position:fixed;left:max(16px,calc(50% - 224px));right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 102px);z-index:19;display:flex;align-items:center;gap:14px;background:var(--card);border-radius:26px;padding:10px 18px 10px 10px;box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 0 1px #393B41;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .3s,visibility .3s}
 #rest.show{opacity:1;visibility:visible;transform:none}
 .rs-ring{width:50px;height:50px;flex:none;position:relative}
@@ -844,7 +846,7 @@ function saveSteps(){
   save();closeSheet();render();toast('Saved to Week');
 }
 function delSteps(){
-  const k=$('#sD').value||today();delete S.steps[k];delete S.cardio[k];save();closeSheet();render();toast('Removed');
+  const sn=snap(),k=$('#sD').value||today();delete S.steps[k];delete S.cardio[k];save();closeSheet();render();toastUndo('Day removed',sn);
 }
 /* ---------- weight plan (checkpoints) ---------- */
 const PLAN=[['2026-12-18',87.1],['2026-12-21',86.8],['2026-12-28',86.0],['2027-01-04',85.2],['2027-01-11',84.4],['2027-01-18',83.6],['2027-01-25',82.8],['2027-02-01',82.0],['2027-02-08',81.2],['2027-02-15',80.4],['2027-02-22',79.6],['2027-03-01',78.8],['2027-03-08',78.0],['2027-03-15',77.2],['2027-03-22',76.4],['2027-03-25',76.0]];
@@ -1233,14 +1235,16 @@ function startSession(){
 }
 function finishSession(){
   const a=S.active;if(!a)return;
-  if(!sesSets(a)){if(confirm('No sets logged yet. Discard this session?')){S.active=null;save();render()}return}
-  if(a.ex.some(e=>e.sets.some(s=>!s.done))&&!confirm('Some sets are not marked done. Finish anyway?'))return;
+  const sn=snap(),toTrain=()=>go('train');
+  if(!sesSets(a)){S.active=null;save();render();toastUndo('Session discarded',sn,toTrain);return}
+  const open=a.ex.reduce((n,e)=>n+e.sets.filter(x=>!x.done).length,0);
   const s={...a,rest:undefined,end:Date.now(),ex:a.ex.map(e=>({...e,sets:e.sets.filter(x=>x.done)})).filter(e=>e.sets.length)};
   S.sessions.push(s);S.active=null;save();
-  if(s.date===today()&&cPlan(parse(s.date).getDay())){sumId=s.id;sumFrom='train';go('cardio');return}
-  openSummary(s.id);
+  if(s.date===today()&&cPlan(parse(s.date).getDay())){sumId=s.id;sumFrom='train';go('cardio')}
+  else openSummary(s.id);
+  if(open)toastUndo(`${open} unmarked set${open>1?'s':''} skipped`,sn,toTrain);
 }
-function cancelSession(){if(confirm('Cancel this session? Logged sets will be lost.')){S.active=null;save();render();scrollTo({top:0})}}
+function cancelSession(){const sn=snap();S.active=null;save();render();scrollTo({top:0});toastUndo('Session cancelled',sn,()=>go('train'))}
 /* cardio plan: Mon/Wed/Fri after strength, Sat/Sun on its own */
 const CPLAN={wd:{t:'After strength',min:15,spd:5,inc:7,kcal:95,hr:'110–125',tip:'2 min warm-up at 0–3%, then 7%. No handrails.'},
   we:{t:'Weekend walk',min:60,spd:5,inc:3,kcal:320,hr:'105–120',tip:'Easy talking pace. Keep water with you.'}};
@@ -1260,7 +1264,7 @@ function vCardio(){const s=S.sessions.find(x=>x.id===sumId);
     <div style="height:14px"></div>${cardioCard(s?s.date:today(),s?`<button class="btn ghost" style="margin-top:10px" onclick="openSummary('${s.id}')">View strength summary</button>`:'')}
     <button class="btn ghost" style="margin-top:2px;color:var(--mut)" onclick="go('train')">Back to Train</button>`}
 function openSummary(id,from){sumId=id;sumFrom=from||'train';go('summary')}
-function delSession(id){if(!confirm('Delete this session?'))return;S.sessions=S.sessions.filter(s=>s.id!==id);save();toast('Session deleted');go(sumFrom)}
+function delSession(id){const sn=snap(),back=sumFrom;S.sessions=S.sessions.filter(s=>s.id!==id);save();go(back);toastUndo('Session deleted',sn,()=>go(back))}
 
 function vSummary(){
   const i=S.sessions.findIndex(s=>s.id===sumId);
@@ -1488,7 +1492,7 @@ function saveMyFood(id){
   if(ex)Object.assign(ex,o);else S.foods.push({id:uid(),...o});
   save();closeSheet();render();toast('Food saved');
 }
-function delMyFood(id){if(!confirm('Delete this food?'))return;S.foods=S.foods.filter(x=>x.id!==id);save();closeSheet();render();toast('Food deleted')}
+function delMyFood(id){const sn=snap();S.foods=S.foods.filter(x=>x.id!==id);save();closeSheet();render();toastUndo('Food deleted',sn)}
 
 /* add food: manual, my foods, meal in progress */
 function openFood(meal){
@@ -1596,8 +1600,8 @@ function saveBasket(){
   b.items.forEach((x,i)=>S.meals[d].push({id:uid(),meal:b.meal,name:x.name,kcal:x.kcal,p:x.p,c:x.c,f:x.f,t:t0+i}));
   const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;foodMeal=null;save();closeSheet();dialT0=Date.now();go('today');toast(`+${fmt(k)} kcal`);
 }
-function discardBasket(){if(!confirm('Discard this meal?'))return;bask=null;closeSheet()}
-function delFood(id){S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render()}
+function discardBasket(){const sn=snap();bask=null;closeSheet();toastUndo('Meal discarded',sn,u=>{bask=u.bask;render();sheetBasket()})}
+function delFood(id){const sn=snap();S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render();toastUndo('Removed',sn)}
 
 function openWeight(){
   const t=today();
@@ -1639,7 +1643,7 @@ function addWeight(){
   S.weights[d]=Math.round(toKg(v)*100)/100;if(wv!=null)S.waist[d]=Math.round(wv*10)/10;
   save();closeSheet();if(tab!=='weight')tab='weight';render();toast(wv!=null?'Weight and waist saved':'Weight saved');
 }
-function delWeight(k){delete S.weights[k];save();render();if($('#sheet').classList.contains('open')&&$('#hList'))openHistory()}
+function delWeight(k){const sn=snap(),inH=$('#sheet').classList.contains('open')&&$('#hList');delete S.weights[k];save();render();if(inH)openHistory();toastUndo('Weight deleted',sn,()=>{render();if(inH)openHistory()})}
 function openHistory(){
   const ks=Object.keys(S.weights).sort(),u=S.settings.unit,rev=[...ks].reverse();let hist='';
   rev.forEach((k,i)=>{const prev=rev[i+1],d=prev?cv(S.weights[k])-cv(S.weights[prev]):null;
@@ -1654,7 +1658,7 @@ function openWaistHist(){
     h+=`<div class="hrow"><span class="d">${shortDate(k)}</span><span class="r"><span class="delta">${d==null||Math.abs(d)<.05?'':(d>0?'+':'−')+Math.abs(d).toFixed(1)}</span><span class="tn">${S.waist[k].toFixed(1)} cm</span><button class="x" onclick="delWaist('${k}')" aria-label="Delete">${ic('x',16,2)}</button></span></div>`});
   openSheet(`<button class="back" onclick="openHistory()">${ic('back',18,2)}Weight history</button><h2>Waist history</h2><div class="lbl" style="margin-top:4px">${ks.length} measurement${ks.length===1?'':'s'}</div><div id="wHList" style="margin-top:10px">${h||'<div class="empty small">No measurements yet.<br>Add one on Monday with your weight.</div>'}</div>`);
 }
-function delWaist(k){delete S.waist[k];save();render();openWaistHist()}
+function delWaist(k){const sn=snap();delete S.waist[k];save();render();openWaistHist();toastUndo('Waist deleted',sn,()=>{render();openWaistHist()})}
 
 /* ---------- data ---------- */
 function exportData(){
@@ -1676,7 +1680,12 @@ function setPhoto(inp){
     URL.revokeObjectURL(img.src);setS('photo',cv2.toDataURL('image/jpeg',.85),true);inp.value=''};
   img.src=URL.createObjectURL(f);
 }
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+let tt,uSnap=null;
+/* undo: snapshot the data before a delete, keep it 5 s in the toast */
+function snap(){return {s:JSON.stringify(S),sel,bask:bask?JSON.parse(JSON.stringify(bask)):null}}
+function toastUndo(m,sn,after){uSnap={...sn,after};const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span><button onclick="undo()">Undo</button>`;t.classList.add('show','undo');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('show');uSnap=null},5000)}
+function undo(){const u=uSnap;if(!u)return;uSnap=null;clearTimeout(tt);$('#toast').classList.remove('show');S=JSON.parse(u.s);sel=u.sel;save();if(u.after)u.after(u);else render();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}
+function toast(m){uSnap=null;const t=$('#toast');t.classList.remove('undo');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 
 const ICP={
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
