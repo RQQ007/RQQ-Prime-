@@ -175,6 +175,10 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .shf .bbar .bt>svg{width:42px;height:42px;padding:10px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.08);flex:none}
 .shf .bbar .bt b{font-size:16px}
 .shf .bbar .bt small{color:var(--mut);opacity:1;margin-top:2px}
+.shf{transition:opacity .22s .12s,transform .28s .12s cubic-bezier(.2,.8,.2,1)}
+.sheet.kpin .shf{opacity:0;transform:translateY(28px);pointer-events:none;transition:none}
+.shf .bk{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.shf .bk.bump{transform:scale(1.12)}
 .shf .bbar .bk b{font-size:28px;letter-spacing:-.02em}
 .shf .bbar .bk small{color:var(--mut);opacity:1;font-size:13px}
 .shf .bmac{padding:0 2px;gap:8px}
@@ -211,7 +215,7 @@ body.sclock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .kbadge.new{animation:kppop .45s cubic-bezier(.2,.9,.3,1.35) both}
 @keyframes kppop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 .sheet.kpo .shb{padding-bottom:calc(var(--kph,430px) + env(safe-area-inset-bottom) + 28px)}
-.kp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:3;border-radius:30px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#303137,#26272C);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(calc(100% + 48px));opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .22s ease;user-select:none;-webkit-user-select:none;touch-action:manipulation;will-change:transform}
+.kp{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:3;border-radius:30px;padding:14px 12px 12px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,#303137,#26272C);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(calc(100% + 48px));opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .08s ease;user-select:none;-webkit-user-select:none;touch-action:manipulation;will-change:transform}
 .kp.in{transform:none;opacity:1;pointer-events:auto}
 .kp-h{display:flex;align-items:center;gap:10px;padding:0 4px}
 .kp-t{flex:1;min-width:0;display:block}
@@ -1592,7 +1596,7 @@ function addGrams(){
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
   x.lg=r1(g);save();
   if(gi){selF=null;pickQ='';sheetPicker()}
-  else{kpNew=x.id;kpClose();pickList();pickFoot()}   /* list stays where it is, the row gets a check; basket bar appears below */
+  else{kpNew=x.id;kpClose();pickList();pickFoot();const k=$('.shf .bk');if(k){k.classList.add('bump');setTimeout(()=>k.classList.remove('bump'),400)};return}   /* list stays put, the row gets a check, the basket bar shows the new total */
   toast(`${x.name} added to basket (${bask.items.length})`);
 }
 
@@ -1907,10 +1911,10 @@ function kpOpen(){
   if(!kp){kp=document.createElement('div');kp.id='kp';kp.className='kp';kp.innerHTML=KP();sh.appendChild(kp)}
   clearTimeout(kpT);
   if(!kp.classList.contains('in'))kpShown=Math.round(gFood.k*num(gStr)/100);
-  kpRender();sh.classList.add('kpo');sh.style.setProperty('--kph',kp.offsetHeight+'px');
+  kpRender();sh.classList.add('kpo','kpin');sh.style.setProperty('--kph',kp.offsetHeight+'px');
   requestAnimationFrame(()=>{kp.classList.add('in');kpReveal()})}
 function kpClose(){
-  selF=null;kpUp();
+  selF=null;kpUp();$('#sheet').classList.remove('kpin');
   document.querySelectorAll('#pL .frow.sel').forEach(r=>{r.classList.remove('sel');const f=r.querySelector('.fav');if(f)f.classList.remove('on')});
   const kp=$('#kp');if(!kp)return;kp.classList.remove('in');
   /* keep the reserved bottom space (class kpo) so the list never jumps when the keypad leaves */
