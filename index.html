@@ -179,6 +179,9 @@ h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
 .sheet.kpin .shf{opacity:0;transform:translateY(28px);pointer-events:none;transition:none}
 .shf .bk{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .shf .bk.bump{transform:scale(1.12)}
+.toast{transition:transform .38s cubic-bezier(.2,.9,.3,1.2),opacity .22s,visibility .3s}
+.toast.undo button{transition:transform .15s}
+.toast.undo button:active{transform:scale(.92)}
 .shf .bbar .bk b{font-size:28px;letter-spacing:-.02em}
 .shf .bbar .bk small{color:var(--mut);opacity:1;font-size:13px}
 .shf .bmac{padding:0 2px;gap:8px}
@@ -466,6 +469,14 @@ nav .plus.hold i{transform:scale(.9)}
 #pm button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:78px;padding:12px 8px 10px;border:0;border-radius:18px;background:rgba(255,255,255,.06);color:var(--txt);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #pm button:active{background:rgba(255,255,255,.14)}
 body.pmo #pm{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+#pm{transform-origin:50% 100%}
+#pm button{opacity:0;transform:translateY(10px) scale(.9);transition:opacity .18s,transform .34s cubic-bezier(.2,.9,.3,1.3),background .15s}
+body.pmo #pm button{opacity:1;transform:none}
+body.pmo #pm button:nth-child(2){transition-delay:.04s}
+body.pmo #pm button:nth-child(3){transition-delay:.08s}
+#pm button:active{transform:scale(.94)}
+nav .plus i svg{transition:transform .32s cubic-bezier(.2,.9,.3,1.3)}
+body.pmo nav .plus i svg{transform:rotate(45deg)}
 body.pmo #pm-bg{opacity:1;pointer-events:auto}
 .toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}
 .toast.undo button{border:0;background:#121316;color:var(--txt);font:inherit;font-size:13px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer}
@@ -1474,7 +1485,7 @@ function pmGo(k){pmClose();k==='weight'?openWeight():k==='steps'?openSteps():ope
   ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,up));
   b.addEventListener('contextmenu',e=>e.preventDefault());
 })();
-function plus(){if(pmFired){pmFired=false;return}tab==='weight'?openWeight():tab==='steps'||tab==='week'?openSteps():openFood()}
+function plus(){if(pmFired){pmFired=false;return}if(document.body.classList.contains('pmo'))return pmClose();tab==='weight'?openWeight():tab==='steps'||tab==='week'?openSteps():openFood()}
 
 /* ---------- my foods ---------- */
 let setTab='general',bask=null,pickQ='',gFood=null;
@@ -1596,7 +1607,7 @@ function addGrams(){
   bask.items.push({base:x.name,g:r1(g),name:`${x.name} · ${r1(g)} g`,kcal:Math.round(x.k*g/100),p:r1(x.p*g/100),f:r1(x.f*g/100),c:r1(x.c*g/100)});
   x.lg=r1(g);save();
   if(gi){selF=null;pickQ='';sheetPicker()}
-  else{kpNew=x.id;kpClose();pickList();pickFoot();const k=$('.shf .bk');if(k){k.classList.add('bump');setTimeout(()=>k.classList.remove('bump'),400)};return}   /* list stays put, the row gets a check, the basket bar shows the new total */
+  else{kpNew=x.id;kpClose();pickList();pickFoot();const k=$('.shf .bk');if(k){setTimeout(()=>{k.classList.add('bump');setTimeout(()=>k.classList.remove('bump'),260)},300)};return}   /* list stays put, the row gets a check, the basket bar shows the new total */
   toast(`${x.name} added to basket (${bask.items.length})`);
 }
 
@@ -1628,7 +1639,8 @@ function saveBasket(){
   const k=b.items.reduce((a,x)=>a+x.kcal,0);bask=null;foodMeal=null;save();closeSheet();dialT0=Date.now();go('today');toast(`+${fmt(k)} kcal`);
 }
 function discardBasket(){const sn=snap();bask=null;closeSheet();toastUndo('Meal discarded',sn,u=>{bask=u.bask;render();sheetBasket()})}
-function delFood(id){const sn=snap();S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render();toastUndo('Removed',sn)}
+function delFood(id){leave(rowOf(`delFood('${id}')`,'.drow'),()=>delFoodNow(id))}
+function delFoodNow(id){const sn=snap();S.meals[sel]=(S.meals[sel]||[]).filter(x=>x.id!==id);if(!S.meals[sel].length)delete S.meals[sel];save();render();toastUndo('Removed',sn)}
 
 function openWeight(){
   const t=today();
@@ -1670,7 +1682,8 @@ function addWeight(){
   S.weights[d]=Math.round(toKg(v)*100)/100;if(wv!=null)S.waist[d]=Math.round(wv*10)/10;
   save();closeSheet();if(tab!=='weight')tab='weight';render();toast(wv!=null?'Weight and waist saved':'Weight saved');
 }
-function delWeight(k){const sn=snap(),inH=$('#sheet').classList.contains('open')&&$('#hList');delete S.weights[k];save();render();if(inH)openHistory();toastUndo('Weight deleted',sn,()=>{render();if(inH)openHistory()})}
+function delWeight(k){leave(rowOf(`delWeight('${k}')`,'.hrow'),()=>delWeightNow(k))}
+function delWeightNow(k){const sn=snap(),inH=$('#sheet').classList.contains('open')&&$('#hList');delete S.weights[k];save();render();if(inH)openHistory();toastUndo('Weight deleted',sn,()=>{render();if(inH)openHistory()})}
 function openHistory(){
   const ks=Object.keys(S.weights).sort(),u=S.settings.unit,rev=[...ks].reverse();let hist='';
   rev.forEach((k,i)=>{const prev=rev[i+1],d=prev?cv(S.weights[k])-cv(S.weights[prev]):null;
@@ -1685,7 +1698,8 @@ function openWaistHist(){
     h+=`<div class="hrow"><span class="d">${shortDate(k)}</span><span class="r"><span class="delta">${d==null||Math.abs(d)<.05?'':(d>0?'+':'−')+Math.abs(d).toFixed(1)}</span><span class="tn">${S.waist[k].toFixed(1)} cm</span><button class="x" onclick="delWaist('${k}')" aria-label="Delete">${ic('x',16,2)}</button></span></div>`});
   openSheet(`<button class="back" onclick="openHistory()">${ic('back',18,2)}Weight history</button><h2>Waist history</h2><div class="lbl" style="margin-top:4px">${ks.length} measurement${ks.length===1?'':'s'}</div><div id="wHList" style="margin-top:10px">${h||'<div class="empty small">No measurements yet.<br>Add one on Monday with your weight.</div>'}</div>`);
 }
-function delWaist(k){const sn=snap();delete S.waist[k];save();render();openWaistHist();toastUndo('Waist deleted',sn,()=>{render();openWaistHist()})}
+function delWaist(k){leave(rowOf(`delWaist('${k}')`,'.hrow'),()=>delWaistNow(k))}
+function delWaistNow(k){const sn=snap();delete S.waist[k];save();render();openWaistHist();toastUndo('Waist deleted',sn,()=>{render();openWaistHist()})}
 
 /* ---------- data ---------- */
 function exportData(){
@@ -1707,6 +1721,16 @@ function setPhoto(inp){
     URL.revokeObjectURL(img.src);setS('photo',cv2.toDataURL('image/jpeg',.85),true);inp.value=''};
   img.src=URL.createObjectURL(f);
 }
+/* motion helpers: rows fold away before they are removed; respect reduced motion */
+const RMO=matchMedia('(prefers-reduced-motion: reduce)');
+function leave(el,fn){
+  if(!el||RMO.matches||!el.animate)return fn();
+  const cs=getComputedStyle(el),h=el.offsetHeight;el.style.overflow='hidden';el.style.pointerEvents='none';
+  el.animate([{height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1,transform:'translateX(0)'},
+    {height:h+'px',paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:0,transform:'translateX(-28px)',offset:.5},
+    {height:'0px',paddingTop:'0px',paddingBottom:'0px',opacity:0,transform:'translateX(-28px)'}],
+    {duration:340,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=fn}
+function rowOf(call,sel){const b=document.querySelector(`[onclick="${call}"]`);return b&&b.closest(sel)}
 let tt,uSnap=null;
 /* undo: snapshot the data before a delete, keep it 5 s in the toast */
 function snap(){return {s:JSON.stringify(S),sel,bask:bask?JSON.parse(JSON.stringify(bask)):null}}
@@ -1859,8 +1883,11 @@ function addBar(){
 function pickFoot(){
   const sh=$('#sheet');sh.querySelector('.shf')?.remove();
   const h=addBar();if(!h){sh.classList.remove('hasf');return}
+  const first=!sh.classList.contains('hasf');
   const t=document.createElement('div');t.innerHTML=h;const w=document.createElement('div');w.className='shf';w.appendChild(t.firstElementChild);
-  sh.appendChild(w);sh.classList.add('hasf');bindSlide(document.getElementById('bslide'),saveBasket)}
+  sh.appendChild(w);sh.classList.add('hasf');bindSlide(document.getElementById('bslide'),saveBasket);
+  if(!RMO.matches&&w.animate)w.animate(first?[{transform:'translateY(110%)',opacity:0},{transform:'none',opacity:1}]:[{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],
+    {duration:first?460:320,delay:110,easing:'cubic-bezier(.2,.9,.3,1.12)',fill:'backwards'})}
 function addHead(title,btn){const inB=bask&&bask.items.length;return `<div class="ch"><div><div class="lbl">Add food to · ${shortDate(inB?bask.date:sel)}</div><h2 id="shT">${title}</h2></div><div style="display:flex;gap:8px">${btn}</div></div>`}
 function mealGrid(){const inB=bask&&bask.items.length,m=inB?bask.meal:foodMeal;return `<div class="mgrid">${MEALS.map(([k,l])=>`<button data-m="${k}" class="${k===m?'on':''}" ${inB&&k!==m?'disabled':''} onclick="setMealA('${k}')">${ic(MI[k],18)}${l}</button>`).join('')}</div>`}
 function sheetAdd(){
