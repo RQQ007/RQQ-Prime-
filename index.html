@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Prime</title>
+<title>Prime One</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Prime">
+<meta name="apple-mobile-web-app-title" content="Prime One">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -562,6 +562,8 @@ body.pmo #pm-bg{opacity:1;pointer-events:auto}
 #splash .sp-g{position:absolute;inset:0;transform-origin:50% 44%}
 #splash svg{position:absolute;left:50%;top:44%;width:120px;height:98px;margin:-61px 0 0 -60px;overflow:visible}
 #splash .sp-w{position:absolute;left:0;right:0;top:calc(44% + 72px);text-align:center;font:300 15px/15px 'Manrope',system-ui,sans-serif;color:#F2F3F5;white-space:nowrap;opacity:0}
+#splash .sp-w b{font-weight:600}
+#splash .sp-w i{font-style:normal;font-weight:300;color:#8E939B;margin-left:.55em;opacity:0;display:inline-block}
 #splash .sp-t{position:absolute;left:0;right:0;top:calc(44% + 98px);text-align:center;font:400 10px/10px 'Manrope',system-ui,sans-serif;letter-spacing:4px;text-indent:4px;color:#7C8089;white-space:nowrap;opacity:0}
 html.boot header,html.boot #days,html.boot #main>*,html.boot nav{opacity:0}
 html.enter header,html.enter #days,html.enter #main>*,html.enter nav{animation:pEnter .9s cubic-bezier(.22,1,.36,1) both}
@@ -581,14 +583,14 @@ html.enter nav{animation-name:pEnterNav;animation-delay:.4s}
 <g clip-path="url(#spc)"><path d="M106.13,365.45C107.71,363.07 109.86,358.48 112.58,351.75C114.16,347.83 116.99,340.80 118.88,336.12C120.76,331.45 123.35,325.04 124.63,321.88C131.61,304.60 135.71,294.24 135.97,293.19C136.13,292.54 136.59,291.35 136.99,290.56C137.39,289.77 137.84,288.59 137.98,287.95C138.13,287.31 140.17,282.30 142.53,276.83C144.88,271.35 147.00,266.14 147.25,265.25C147.81,263.18 147.78,263.26 150.71,256.82C152.08,253.82 153.72,249.80 154.36,247.88C154.99,245.96 156.24,242.87 157.12,241.01C158.01,239.15 158.84,237.12 158.98,236.50C159.11,235.88 160.90,231.55 162.96,226.87C165.01,222.20 168.17,214.52 169.99,209.80C171.80,205.09 176.09,194.85 179.53,187.05C182.97,179.25 185.98,172.14 186.24,171.25C186.84,169.10 187.16,168.33 190.81,160.12C194.59,151.64 195.05,150.73 198.14,145.50C201.80,139.31 201.66,139.58 201.35,139.07C201.20,138.83 200.81,138.56 200.48,138.47C199.50,138.20 182.72,138.23 181.73,138.50C180.69,138.79 180.42,139.23 179.78,141.62C179.53,142.59 178.19,146.13 176.82,149.50C175.14,153.60 172.44,161.22 168.67,172.54C165.57,181.84 162.70,190.11 162.29,190.91C161.89,191.72 161.11,193.84 160.55,195.62C160.00,197.41 158.35,202.70 156.88,207.38C155.41,212.05 153.60,217.80 152.87,220.16C152.14,222.51 150.73,226.56 149.74,229.16C148.75,231.75 147.78,234.55 147.59,235.38C146.89,238.29 146.54,239.43 144.53,245.31C143.41,248.58 141.61,253.86 140.52,257.06C139.43,260.26 136.97,267.49 135.06,273.12C133.14,278.76 131.38,284.20 131.15,285.22C130.92,286.23 130.51,287.50 130.23,288.04C129.95,288.58 128.88,291.97 127.84,295.58C126.80,299.18 125.02,304.60 123.88,307.62C122.74,310.65 121.33,314.70 120.74,316.62C113.81,339.60 113.51,340.55 110.33,349.62C105.38,363.74 105.00,364.89 105.00,365.80C105.00,366.77 105.32,366.68 106.13,365.45Z" fill="#8E939B"/></g>
 <g clip-path="url(#spl)"><rect id="spH" x="90" y="400" width="140" height="90" fill="url(#sph)" opacity=".9"/></g>
 </svg>
-<div class="sp-w" id="spW">PRIME</div><div class="sp-t" id="spT">BODY · TRAINING · FOOD</div>
+<div class="sp-w" id="spW"><b>PRIME</b><i id="spO">ONE</i></div><div class="sp-t" id="spT">BODY · TRAINING · FOOD</div>
 </div></div>
 <script>
 (function(){
   var sp=document.getElementById('splash'),R=document.documentElement;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){sp.remove();return}
   R.classList.add('boot');
-  var $=function(i){return document.getElementById(i)},g=sp.firstElementChild,ln=$('spLine'),fl=$('spFill'),rc=$('spr'),hl=$('spH'),w=$('spW'),tg=$('spT');
+  var $=function(i){return document.getElementById(i)},g=sp.firstElementChild,ln=$('spLine'),fl=$('spFill'),rc=$('spr'),hl=$('spH'),w=$('spW'),tg=$('spT'),on=$('spO');
   var L=0;try{L=ln.getTotalLength()}catch(e){L=2400}ln.style.strokeDasharray=L;
   function c(x){return x<0?0:x>1?1:x}function p(t,a,b){return c((t-a)/(b-a))}
   function oC(x){return 1-Math.pow(1-x,3)}function ioS(x){return -(Math.cos(Math.PI*x)-1)/2}function oQ(x){return 1-Math.pow(1-x,5)}
@@ -598,6 +600,7 @@ html.enter nav{animation-name:pEnterNav;animation-delay:.4s}
     var f=ioS(p(t,1.35,2.15));fl.setAttribute('opacity',f);
     rc.setAttribute('y',380-260*oQ(p(t,1.85,2.3)));hl.setAttribute('y',400-330*ioS(p(t,2.2,2.9)));
     var q=oC(p(t,2.25,3.15));w.style.opacity=q;w.style.letterSpacing=(18-8*q)+'px';w.style.textIndent=(18-8*q)+'px';
+    var o=oC(p(t,2.55,3.2));on.style.opacity=o;on.style.transform='translateX('+(1-o)*-8+'px)';
     var k=oC(p(t,2.6,3.3));tg.style.opacity=k*.9;tg.style.transform='translateY('+(1-k)*6+'px)';
     return 1+.04*ioS(p(t,.3,3.2));
   }
