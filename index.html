@@ -1101,8 +1101,8 @@ function vSettings(){
     <div class="dtg">${DOWS.map(d=>`<button class="${days.includes(d)?'on':''}" aria-label="${DOWF[d]}" aria-pressed="${days.includes(d)}" onclick="toggleDay(${d})">${DAB[d]}</button>`).join('')}</div>
     ${days.length?`<div class="lbl" style="margin-top:16px">Programs</div><div style="margin-top:4px">${DOWS.filter(d=>days.includes(d)).map(d=>{const ex=exList(d),sets=ex.reduce((a,e)=>a+e.sets,0);
       return `<button class="prg" onclick="openProgram(${d})"><span class="pl"><span class="chip" style="width:50px;justify-content:center">${DAB[d]}</span><span style="min-width:0"><span class="pn">${esc(pName(d))}</span><span class="pm">${ex.length?`${ex.length} exercise${ex.length>1?'s':''} · ${sets} sets`:'Tap to add exercises'}</span></span></span><span style="color:#8A8E96;display:flex">${ic('chev',18,2)}</span></button>`}).join('')}</div>`:`<div class="hint">Tap the days you train</div>`}</div>
-  <div class="card"><h3>Your data</h3><div class="lbl" style="margin-top:4px">Stored on this phone. Keep a backup file.</div>
-    <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px"><button class="btn" style="min-height:50px;font-size:14px" onclick="exportData()">${ic('down',17,2)}Export</button><button class="btn ghost" style="min-height:50px;font-size:14px" onclick="$('#importFile').click()">${ic('up',17,2)}Import</button></div>
+  <div class="card"><h3>Your data</h3><div class="lbl" style="margin-top:4px">Stored on this phone. Export as a file or as text.</div>
+    <div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px"><button class="btn" style="min-height:50px;font-size:14px" onclick="openExport()">${ic('down',17,2)}Export</button><button class="btn ghost" style="min-height:50px;font-size:14px" onclick="$('#importFile').click()">${ic('up',17,2)}Import</button></div>
     <button class="btn danger" onclick="resetAll()">Delete all data</button></div>
   <p class="foot">Data is stored only on this device</p>`;
 }
@@ -1714,10 +1714,42 @@ function delWaist(k){leave(rowOf(`delWaist('${k}')`,'.hrow'),()=>delWaistNow(k))
 function delWaistNow(k){const sn=snap();delete S.waist[k];save();render();openWaistHist();toastUndo('Waist deleted',sn,()=>{render();openWaistHist()})}
 
 /* ---------- data ---------- */
+function openExport(){
+  openSheet(`<h2>Export</h2><div class="lbl" style="margin-top:4px">Pick how to take your data out</div>
+  <div style="margin-top:10px">
+    <button class="prg" onclick="exportData()"><span class="pl"><span class="mdot s" style="background:var(--card3);color:var(--txt)">${ic('down',17,2)}</span><span style="min-width:0"><span class="pn">File</span><span class="pm">Full backup · .json · can be imported back</span></span></span><span style="color:#8A8E96;display:flex">${ic('chev',18,2)}</span></button>
+    <button class="prg" onclick="exportText()"><span class="pl"><span class="mdot s" style="background:var(--card3);color:var(--txt)">${ic('layers',17,2)}</span><span style="min-width:0"><span class="pn">Text</span><span class="pm">Copy to clipboard · paste into Prime Hub</span></span></span><span style="color:#8A8E96;display:flex">${ic('chev',18,2)}</span></button>
+  </div>`);
+}
 function exportData(){
+  closeSheet();
   const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`prime-backup-${today()}.json`;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+/* text export: one compact JSON line for Prime Hub (no photo, no recipes, last 180 days of daily data) */
+function hubPayload(){
+  const cut=dkey(addDays(new Date(),-180)),r1=v=>Math.round(num(v)*10)/10;
+  const last=o=>{const r={};Object.keys(o||{}).sort().forEach(k=>{if(k>=cut)r[k]=o[k]});return r};
+  const cal={};
+  Object.keys(S.meals).sort().forEach(k=>{const m=S.meals[k]||[];if(!m.length||k<cut)return;
+    cal[k]={k:Math.round(m.reduce((a,x)=>a+num(x.kcal),0)),p:Math.round(m.reduce((a,x)=>a+num(x.p),0)),c:Math.round(m.reduce((a,x)=>a+num(x.c),0)),f:Math.round(m.reduce((a,x)=>a+num(x.f),0)),d:m.some(x=>x.meal==='dinner')?1:0}});
+  const g=S.settings,days=(S.train&&S.train.days)||[],prog={};
+  days.forEach(d=>{const p=S.train.prog&&S.train.prog[d];if(p&&p.name)prog[d]=p.name});
+  return {prime:'one',v:1,at:new Date().toISOString(),
+    goals:{kcal:g.kcal,p:g.p,c:g.c,f:g.f,goalWeight:g.goalWeight,height:g.height},
+    weights:Object.fromEntries(Object.keys(S.weights).sort().map(k=>[k,r1(S.weights[k])])),
+    waist:S.waist,steps:last(S.steps),cardio:last(S.cardio),cal,
+    train:{days,prog},
+    sessions:S.sessions.filter(s=>s.date>=cut).slice(-80).map(s=>({id:s.id,d:s.date,n:s.name||'',m:s.start&&s.end?Math.round((s.end-s.start)/60000):0,
+      ex:s.ex.map(e=>({n:e.name,s:e.sets.map(x=>[num(x.kg),num(x.reps)])}))}))};
+}
+async function exportText(){
+  const t=JSON.stringify(hubPayload());let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();
+    try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+  closeSheet();toast(ok?'Copied · paste it into Prime Hub':'Could not copy')
 }
 function importData(inp){
   const f=inp.files[0];if(!f)return;const r=new FileReader();
