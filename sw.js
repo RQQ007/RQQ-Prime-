@@ -1,5 +1,5 @@
 // Bump VERSION after every update so phones get the new files
-const VERSION = 'prime-v63';
+const VERSION = 'prime-v64';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

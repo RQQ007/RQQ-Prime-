@@ -966,7 +966,7 @@ function actMonth(A){
   const now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+actOff,1),y=m.getFullYear(),mo=m.getMonth(),len=new Date(y,mo+1,0).getDate(),first=(m.getDay()+6)%7,tk=today(),days=T().days;
   let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
   let nT=0,nP=0,nF=0,nW=0,el=0;
-  for(let d=1;d<=len;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,fut=k>tk,isT=k===tk,plan=days.includes(new Date(y,mo,d).getDay()),t=A.tr.has(k),f=A.fd.has(k),w=A.wg.has(k);
+  for(let d=1;d<=len;d++){const k=`${y}-${pad(mo+1)}-${pad(d)}`,fut=k>tk,isT=k===tk,plan=k>=TRAIN_FROM&&days.includes(new Date(y,mo,d).getDay()),t=A.tr.has(k),f=A.fd.has(k),w=A.wg.has(k);
     if(!fut&&k>=A.start){el++;if(t)nT++;if(f)nF++;if(w)nW++;if(plan)nP++}
     const miss=!fut&&!isT&&plan&&!t&&k>=A.start;
     const mk=fut?'':`<span class="mk">${f?'<i class="df"></i>':'<i style="background:transparent"></i>'}${w?'<i class="dw"></i>':'<i style="background:transparent"></i>'}</span>`;
@@ -1370,20 +1370,27 @@ function pchart(pts){
 /* PRIME program: written once per program version, never on later starts.
    A backup import reloads the app, so an older backup gets the current program too.
    A workout started before the update is rebuilt with the new list (logged sets kept). */
-const PROG_V=3;
+const PROG_V=4;
+/* v4: Train starts from a clean slate. Sessions before this day are cleared (one copy stays under TRAIN_OLD). */
+const TRAIN_FROM='2026-12-23',TRAIN_OLD='prime-train-old';
 function progSync(){
   if(!S.train)return;
   let ch=false;
   if(S.train.progV!==PROG_V){
     const ids={};[1,3,5].forEach(d=>((S.train.prog[d]&&S.train.prog[d].ex)||[]).forEach(e=>{if(!ids[d+e.name])ids[d+e.name]=e.id}));
     const E=d=>(name,sets,reps,rmin)=>{const o={id:ids[d+name]||uid(),name,sets,reps};if(rmin)o.rmin=rmin;return o};
-    const R=d=>(name,sets)=>name==='Пресс'?E(d)(name,sets,15):E(d)(name,sets,12,8);
-    const BACK='Спина · горизонтальная тяга',BR='Брахиалис · канат, нижний блок';
-    const m=R(1),w=R(3),f=E(5);
-    S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[m('Грудь',3),m(BACK,3),m('Плечи',2),m('Трицепс',3),m('Бицепс',3),m(BR,3),m('Разгибания кистей',3),m('Пресс',2)]};
-    S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[w('Грудь',3),w(BACK,3),w('Плечи',2),w('Трицепс',3),w('Бицепс',3),w(BR,3),w('Сгибания кистей',3),w('Пресс',2)]};
-    S.train.prog[5]={name:'Ноги + спина + руки',ex:[f('Жим ногами',3,10),f('Спина · вертикальная тяга, узкий хват',3,8),f('Спина · горизонтальная тяга на глубину',3,10),
-      f('Плечи · передняя дельта',3,15),f('Бицепс · EZ-гриф',3,8),f('Сгибания кистей',3,15),f('Разгибания кистей',3,15)]};
+    const m=E(1),w=E(3),f=E(5);
+    S.train.prog[1]={name:'Верх + руки · разгибатели',ex:[m('Грудь',3,8),m('Спина',3,10),m('Средняя дельта',3,15),m('Трицепс',3,8,6),m('Бицепс',3,8),m('Брахиалис',3,12),m('Разгибатели кисти',3,15)]};
+    S.train.prog[3]={name:'Верх + руки · сгибатели',ex:[w('Грудь',3,10),w('Спина',3,10),w('Задняя дельта',3,15),w('Трицепс',3,8,6),w('Бицепс',3,8),w('Брахиалис',3,12),w('Сгибатели кисти',3,15)]};
+    S.train.prog[5]={name:'Ноги + спина + руки',ex:[f('Ноги',3,10),f('Спина, вертикальная тяга',3,8),f('Спина, горизонтальная тяга',3,10),
+      f('Передняя дельта',3,15),f('Бицепс',3,8),f('Сгибатели кисти',3,15),f('Разгибатели кисти',3,15)]};
+    const old=S.sessions.filter(x=>x.date<TRAIN_FROM),cd=S.train.cdone||{};let kept=true;
+    if(old.length||Object.keys(cd).length){
+      try{if(!localStorage.getItem(TRAIN_OLD))localStorage.setItem(TRAIN_OLD,JSON.stringify({sessions:old,cdone:cd}))}catch(e){kept=false}
+      if(kept){S.sessions=S.sessions.filter(x=>x.date>=TRAIN_FROM);
+        S.train.cdone=Object.fromEntries(Object.entries(cd).filter(([k])=>k>=TRAIN_FROM))}
+    }
+    if(S.active&&S.active.date<TRAIN_FROM)S.active=null;
     S.train.days=[1,3,5];S.train.seed='prime-2026-12';S.train.progV=PROG_V;S.train.progAt=Date.now();
     delete S.train.fri;delete S.train.friAt;ch=true;
   }
