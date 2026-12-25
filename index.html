@@ -37,6 +37,12 @@ header{padding:calc(env(safe-area-inset-top) + 8px) 0 4px;display:flex;align-ite
 .avatar.lg{width:64px;height:64px;border-radius:22px;background-color:var(--txt);color:#121316;font-size:24px}
 .eyebrow{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.01em}
 header .eyebrow{margin-top:0}
+.hright{display:flex;align-items:center;gap:8px;flex:none}
+.dleft{height:46px;padding:0 12px;border-radius:16px;background:var(--card);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dleft[hidden]{display:none}
+@media(max-width:359px){.dleft span{display:none}}
+.dleft b{font-size:22px;font-weight:800;line-height:1}
+.dleft span{font-size:11px;font-weight:600;line-height:1.25;color:var(--mut)}
 h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
 h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
 h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
@@ -623,7 +629,7 @@ html.enter nav{animation-name:pEnterNav;animation-delay:.4s}
 })();
 </script>
 <div class="app">
-  <header><div><div class="eyebrow" id="eyebrow"></div><h1 id="title">Today</h1></div><div class="avatar" id="avatar" onclick="go('settings')"></div></header>
+  <header><div><div class="eyebrow" id="eyebrow"></div><h1 id="title">Today</h1></div><div class="hright"><div class="dleft" id="dleft" hidden></div><div class="avatar" id="avatar" onclick="go('settings')"></div></div></header>
   <div class="days" id="days"></div>
   <main id="main"></main>
 </div>
@@ -691,6 +697,7 @@ function render(){
   $('#title').textContent=titles[tab];
   $('#eyebrow').textContent=eyebrowFor();
   renderAvatar($('#avatar'));
+  renderLeft();
   const showDays=tab==='today';
   $('#days').style.display=showDays?'':'none';
   if(showDays) renderDays();
@@ -703,6 +710,13 @@ function renderAvatar(el){
   if(!el)return;const g=S.settings;
   el.style.backgroundImage=g.photo?`url(${g.photo})`:'';
   el.innerHTML=g.photo?'':(g.name.trim()?esc(g.name.trim()[0].toUpperCase()):ic('user',22,1.8));
+}
+/* countdown to the target date, only while today is open; hidden once the date has passed */
+const TARGET_DAY='2027-03-25';
+function renderLeft(){
+  const el=$('#dleft'),t=parse(TARGET_DAY),n=Math.round((t-parse(today()))/864e5);
+  el.hidden=tab!=='today'||sel!==today()||n<0;
+  el.innerHTML=`<b class="tn">${n}</b><span>${n===1?'day':'days'} left<br>to ${t.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>`;
 }
 function renderDays(){
   const now=new Date();let h='';
